@@ -50,7 +50,7 @@ export function MonthSummaryCard({ view, action }: { view: MonthView; action?: R
           <h1 id="my-invoice" className="font-medium">
             Minha fatura de {monthName(view.month)}
           </h1>
-          <p className="mb-5 flex flex-wrap items-center gap-x-4 text-[42px] leading-tight font-semibold tracking-tight text-mine-ink sm:text-[54px]">
+          <p className="mb-5 flex flex-wrap items-center gap-x-4 text-[clamp(32px,9vw,42px)] leading-tight font-semibold tracking-tight text-mine-ink sm:text-[54px]">
             {formatCents(myInvoice.totalCents)}
             {myInvoice.isIncomplete && (
               <span className="rounded-md bg-notice-strong px-2 py-1 text-sm font-medium tracking-normal text-ink">
