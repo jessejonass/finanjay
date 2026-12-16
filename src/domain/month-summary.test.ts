@@ -77,6 +77,7 @@ test('warns about a card that has entries but no bill in the month', () => {
   const summary = summarizeMonth(monthInput({ entries: [entry({ sourceId: 'master' })] }))
   expect(summary.myInvoice.isIncomplete).toBe(true)
   expect(summary.warnings).toEqual([{ type: 'bill_missing', sourceId: 'master' }])
+  expect(summary.bills).toContainEqual({ sourceId: 'master', kind: 'card', amountCents: null })
 })
 
 test('warns about last month invoices still open, ignoring empty ones', () => {

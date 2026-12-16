@@ -96,6 +96,7 @@ export type MonthInput = {
 
 export type MonthSummary = {
   myInvoice: MyInvoice
+  bills: Bill[]
   invoices: PersonInvoice[]
   paychecks: PaycheckSummary[]
   warnings: Warning[]

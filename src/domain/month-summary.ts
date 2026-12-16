@@ -28,6 +28,7 @@ export function summarizeMonth(input: MonthInput): MonthSummary {
 
   return {
     myInvoice,
+    bills,
     invoices,
     paychecks: paychecks.map((paycheck) => computePaycheck(paycheck, myInvoice.totalCents)),
     warnings: findWarnings({ bills, entries, previousInvoices, paychecks }),
