@@ -1,0 +1,6 @@
+private/
+_scratch/
+.superpowers/
+node_modules/
+.env*
+!.env.example
