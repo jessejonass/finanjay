@@ -50,3 +50,6 @@ _scratch/
 /test-results/
 /playwright-report/
 /playwright/.auth/
+
+# supabase cli
+supabase/.temp/

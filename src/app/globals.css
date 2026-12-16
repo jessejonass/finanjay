@@ -1,5 +1,34 @@
 @import "tailwindcss";
 
+/* People, bills, reserve and mine keep the colors of the original spreadsheet. */
 @theme inline {
   --font-sans: var(--font-rubik);
+  --color-paper: #f2f4f9;
+  --color-sheet: #ffffff;
+  --color-ink: #1e2545;
+  --color-soft: #5c6484;
+  --color-line: #dde1ec;
+  --color-people: #353e6e;
+  --color-bills: #2f6b52;
+  --color-reserve: #cf8fae;
+  --color-reserve-ink: #93486a;
+  --color-mine: #b8402f;
+}
+
+@layer base {
+  body {
+    @apply bg-paper text-ink tabular-nums;
+    font-size: 15px;
+  }
+
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid #7f8fe0;
+    outline-offset: 2px;
+  }
 }

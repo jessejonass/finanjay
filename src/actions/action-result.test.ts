@@ -1,0 +1,16 @@
+import { expect, test } from 'vitest'
+import { toActionError } from './action-result'
+
+test('explains known database errors in plain words', () => {
+  expect(toActionError({ message: 'month_closed', code: 'P0001' })).toBe('Este mês está fechado. Reabra para editar.')
+  expect(toActionError({ message: 'duplicate key "people_active_name"', code: '23505' })).toBe(
+    'Já existe um item com esse nome.',
+  )
+  expect(
+    toActionError({ message: 'duplicate key value violates unique constraint "paycheck_items_single_invoice"', code: '23505' }),
+  ).toBe('Minha fatura já está em um recebimento deste mês.')
+})
+
+test('never leaks an unknown database message', () => {
+  expect(toActionError({ message: 'relation "x" does not exist' })).toBe('Não foi possível salvar. Tente de novo.')
+})
