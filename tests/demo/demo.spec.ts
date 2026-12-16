@@ -8,6 +8,7 @@ test('opens the latest month without a login', async ({ page }) => {
     await expect(page).toHaveURL(/\/months\/2026-12$/)
   }
   await expect(page.getByText('Demonstração com dados fictícios')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Ver código' })).toHaveAttribute('href', 'https://github.com/jessejonass/finanjay')
   await expect(page.getByRole('button', { name: 'Sair' })).toHaveCount(0)
 })
 

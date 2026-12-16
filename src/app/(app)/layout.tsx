@@ -28,7 +28,10 @@ export default async function AppLayout({ children }: LayoutProps<'/'>) {
       </header>
       {isDemoMode && (
         <p className="bg-notice px-4 py-2 text-center text-sm text-balance">
-          Demonstração com dados fictícios. Clique à vontade: nada é salvo.
+          Demonstração com dados fictícios. Clique à vontade: nada é salvo.{' '}
+          <a href="https://github.com/jessejonass/finanjay" className="inline-block py-1 font-medium underline">
+            Ver código
+          </a>
         </p>
       )}
       {children}
