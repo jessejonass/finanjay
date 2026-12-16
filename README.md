@@ -2,13 +2,15 @@
 
 Controle mensal para quem empresta o cartão a outras pessoas e precisa saber, no fim do mês, quanto da fatura é seu.
 
+**[Abrir a demonstração](https://finanjay.vercel.app)**: dados fictícios, sem login, e nada é salvo.
+
 ![Tela do mês, com o resumo da fatura, as pessoas e os recebimentos](docs/images/month-light.png)
 
 O app substitui uma planilha. Ele soma as faturas, desconta o que cada pessoa comprou e o que já foi separado, e mostra quanto sobra de cada recebimento depois de pagar tudo.
 
-## Rodar a demonstração
+## Rodar a demonstração na sua máquina
 
-Sem conta e sem banco: os dados são fictícios e nada é salvo.
+Não precisa de conta nem de banco.
 
 ```bash
 npm install
