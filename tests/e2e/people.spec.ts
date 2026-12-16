@@ -76,6 +76,17 @@ test('creates installments and asks how far an edit goes', async ({ page }) => {
   await expect(people(page).getByText('Passagem')).toHaveCount(0)
 })
 
+test('opens the editor from the name or from the pencil', async ({ page }) => {
+  await people(page).getByRole('button', { name: 'Ana' }).click()
+  const dialog = page.getByRole('dialog')
+  for (const name of ['Geladeira', 'Editar Geladeira']) {
+    await people(page).getByRole('button', { name, exact: true }).click()
+    await expect(dialog.getByLabel('Descrição')).toHaveValue('Geladeira')
+    await expect(dialog.getByRole('button', { name: 'Apagar' })).toBeVisible()
+    await dialog.getByRole('button', { name: 'Cancelar' }).click()
+  }
+})
+
 test('tracks unpaid and partial invoices', async ({ page }) => {
   await people(page).getByLabel('Situação de Ana').selectOption('Não paga')
   await expect(summary(page)).toContainText('Cobri de outras pessoas+250,00')
