@@ -2,6 +2,7 @@ import { ColorTag } from '@/components/ColorTag'
 import { Section } from '@/components/Section'
 import type { MonthView } from '@/data/month-view'
 import { formatCents } from '@/domain/money'
+import { BillEditor } from './BillEditor'
 
 export function BillsSection({ view }: { view: MonthView }) {
   const { bills, myInvoice } = view.summary
@@ -14,10 +15,17 @@ export function BillsSection({ view }: { view: MonthView }) {
           return (
             <li key={bill.sourceId} className="flex min-h-12 items-center justify-between gap-3 border-b border-line px-1">
               <ColorTag name={source.name} color={source.color} />
-              {bill.amountCents === null ? (
-                <span className="text-soft">Sem valor</span>
+              {view.isClosed ? (
+                <span className="font-medium">
+                  {bill.amountCents === null ? 'Sem valor' : formatCents(bill.amountCents)}
+                </span>
               ) : (
-                <span className="font-medium">{formatCents(bill.amountCents)}</span>
+                <BillEditor
+                  month={view.month}
+                  sourceId={source.id}
+                  name={source.name}
+                  amountCents={bill.amountCents}
+                />
               )}
             </li>
           )

@@ -1,14 +1,16 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getMonthView } from '@/data/month-data'
-import { formatMonth, isMonthKey } from '@/domain/month'
+import { addMonths, formatMonth, isMonthKey } from '@/domain/month'
 import { BillsSection } from '@/features/month/BillsSection'
+import { CloseMonthButton, NextMonthButton } from '@/features/month/MonthActions'
 import { MonthSummaryCard } from '@/features/month/MonthSummaryCard'
 import { MonthTabs } from '@/features/month/MonthTabs'
 import { MonthWarnings } from '@/features/month/MonthWarnings'
 import { OffsetsSection } from '@/features/month/OffsetsSection'
 import { PeopleSection } from '@/features/month/PeopleSection'
 import { NewEntryButton } from '@/features/entries/EntryButtons'
+import { PaycheckButton } from '@/features/paychecks/PaycheckButton'
 import { PaycheckSection } from '@/features/paychecks/PaycheckSection'
 
 type MonthPageProps = PageProps<'/months/[month]'>
@@ -23,10 +25,16 @@ export default async function MonthPage({ params }: MonthPageProps) {
   const view = isMonthKey(month) ? await getMonthView(month) : null
   if (!view) notFound()
 
+  const canAddInvoice = view.summary.warnings.some((warning) => warning.type === 'my_invoice_unassigned')
+
   return (
     <main className="mx-auto max-w-7xl px-4 pb-24 sm:px-6">
-      <MonthTabs months={view.months} current={view.month} />
-      <MonthSummaryCard view={view} />
+      <MonthTabs
+        months={view.months}
+        current={view.month}
+        action={<NextMonthButton month={addMonths(view.months.at(-1)!.month, 1)} />}
+      />
+      <MonthSummaryCard view={view} action={<CloseMonthButton month={view.month} isClosed={view.isClosed} />} />
       <MonthWarnings view={view} />
       <div className="mt-8 grid items-start gap-7 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="grid gap-7">
@@ -38,11 +46,15 @@ export default async function MonthPage({ params }: MonthPageProps) {
           {view.paychecks.map((paycheck, index) => (
             <PaycheckSection
               key={paycheck.id}
+              month={view.month}
               paycheck={paycheck}
               summary={view.summary.paychecks[index]}
               banks={view.banks}
+              canAddInvoice={canAddInvoice}
+              isReadOnly={view.isClosed}
             />
           ))}
+          {!view.isClosed && <PaycheckButton month={view.month} />}
         </div>
       </div>
       {!view.isClosed && (

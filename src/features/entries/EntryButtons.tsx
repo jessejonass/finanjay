@@ -1,5 +1,6 @@
 'use client'
 
+import { editableStyles } from '@/components/button'
 import { ModalButton } from '@/components/Modal'
 import type { BillSource, MonthEntry, Person } from '@/data/month-view'
 import type { MonthKey } from '@/domain/month'
@@ -21,7 +22,7 @@ export function EditEntryButton({ entry, ...shared }: Shared & { entry: MonthEnt
       label={entry.description}
       ariaLabel={`Editar ${entry.description}`}
       title="Editar lançamento"
-      className="min-h-8 text-left underline decoration-line decoration-2 underline-offset-4 hover:decoration-soft"
+      className={editableStyles}
     >
       {(close) => <EntryForm {...shared} entry={entry} onDone={close} />}
     </ModalButton>

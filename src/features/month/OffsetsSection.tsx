@@ -1,6 +1,7 @@
 import { Section } from '@/components/Section'
 import type { MonthView } from '@/data/month-view'
 import { formatCents } from '@/domain/money'
+import { OffsetButton } from './OffsetButton'
 
 export function OffsetsSection({ view }: { view: MonthView }) {
   const fromPaychecks = view.paychecks.flatMap((paycheck) =>
@@ -20,11 +21,12 @@ export function OffsetsSection({ view }: { view: MonthView }) {
         ))}
         {view.standaloneOffsets.map((offset) => (
           <li key={offset.id} className="flex min-h-12 items-center justify-between gap-3 border-b border-line px-1">
-            {offset.description}
+            {view.isClosed ? offset.description : <OffsetButton month={view.month} item={offset} />}
             <span className="font-medium">{formatCents(offset.amountCents)}</span>
           </li>
         ))}
       </ul>
+      {!view.isClosed && <OffsetButton month={view.month} />}
     </Section>
   )
 }

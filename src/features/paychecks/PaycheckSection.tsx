@@ -3,20 +3,44 @@ import { Section } from '@/components/Section'
 import { Subtotals } from '@/components/Subtotals'
 import type { Bank, MonthPaycheck } from '@/data/month-view'
 import { formatCents } from '@/domain/money'
+import type { MonthKey } from '@/domain/month'
 import { subtotalsBy } from '@/domain/subtotals'
 import type { PaycheckSummary } from '@/domain/types'
+import { ItemButton } from './ItemButton'
+import { PaidCheckbox } from './PaidCheckbox'
+import { PaycheckButton } from './PaycheckButton'
 
-type PaycheckSectionProps = { paycheck: MonthPaycheck; summary: PaycheckSummary; banks: Bank[] }
+type PaycheckSectionProps = {
+  month: MonthKey
+  paycheck: MonthPaycheck
+  summary: PaycheckSummary
+  banks: Bank[]
+  canAddInvoice: boolean
+  isReadOnly: boolean
+}
 
-export function PaycheckSection({ paycheck, summary, banks }: PaycheckSectionProps) {
+export function PaycheckSection({
+  month,
+  paycheck,
+  summary,
+  banks,
+  canAddInvoice,
+  isReadOnly,
+}: PaycheckSectionProps) {
   const { rows, leftoverCents, paidCount } = summary
   const isShort = leftoverCents < 0
+  const shared = { month, paycheck, banks, canAddInvoice }
 
   return (
     <Section
       title={paycheck.name}
       tone="mine"
-      note={`${paidCount} de ${rows.length} pagos`}
+      note={
+        <span className="flex items-baseline gap-3">
+          {paidCount} de {rows.length} pagos
+          {!isReadOnly && <PaycheckButton month={month} paycheck={paycheck} />}
+        </span>
+      }
       total={formatCents(paycheck.amountCents)}
     >
       <div className="rounded-b-2xl bg-sheet px-2.5 sm:px-3.5">
@@ -40,7 +64,7 @@ export function PaycheckSection({ paycheck, summary, banks }: PaycheckSectionPro
                   className={`border-t border-line *:px-1.5 *:py-2.5 *:text-right ${row.kind === 'my_invoice' ? 'bg-[#fbeeec]' : ''}`}
                 >
                   <td className="text-left!">
-                    {row.description}
+                    {isReadOnly ? row.description : <ItemButton {...shared} item={row} />}
                     {bank && (
                       <span className="ml-1.5 md:hidden">
                         <ColorTag name={bank.name} color={bank.color} />
@@ -63,7 +87,13 @@ export function PaycheckSection({ paycheck, summary, banks }: PaycheckSectionPro
                   <td className={`max-md:hidden ${row.remainingCents < 0 ? 'text-mine' : ''}`}>
                     {formatCents(row.remainingCents)}
                   </td>
-                  <td>{row.isPaid ? 'Sim' : 'Não'}</td>
+                  <td>
+                    {isReadOnly ? (
+                      row.isPaid ? 'Sim' : 'Não'
+                    ) : (
+                      <PaidCheckbox id={row.id} description={row.description} isPaid={row.isPaid} />
+                    )}
+                  </td>
                 </tr>
               )
             })}
@@ -81,6 +111,7 @@ export function PaycheckSection({ paycheck, summary, banks }: PaycheckSectionPro
           tags={banks}
         />
       )}
+      {!isReadOnly && <ItemButton {...shared} />}
     </Section>
   )
 }

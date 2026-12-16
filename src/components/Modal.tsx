@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
 type ModalProps = { title: string; onClose: () => void; children: ReactNode }
 
@@ -14,7 +15,8 @@ export function Modal({ title, onClose, children }: ModalProps) {
     return () => dialog?.close()
   }, [])
 
-  return (
+  // Outside the list it belongs to, so reordering that list never detaches an open dialog.
+  return createPortal(
     <dialog
       ref={ref}
       aria-labelledby={titleId}
@@ -28,7 +30,8 @@ export function Modal({ title, onClose, children }: ModalProps) {
         {title}
       </h2>
       {children}
-    </dialog>
+    </dialog>,
+    document.body,
   )
 }
 

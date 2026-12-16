@@ -46,6 +46,41 @@ export const invoiceStatusInput = z.object({
   paidCents: cents.optional(),
 })
 
+export const billAmountInput = z.object({ month, sourceId: id, amountCents: cents.nullable() })
+
+export const paycheckInput = z.object({
+  id: id.optional(),
+  month,
+  name,
+  amountCents: cents,
+  repeatsMonthly: z.boolean(),
+})
+
+export const paycheckItemInput = z
+  .object({
+    id: id.optional(),
+    paycheckId: id,
+    month,
+    kind: z.enum(['regular', 'my_invoice']),
+    description,
+    bankId: id.nullable(),
+    amountCents: cents,
+    offsetCents: cents,
+  })
+  .refine(({ amountCents, offsetCents }) => offsetCents <= amountCents, 'O abate não pode ser maior que o valor do item.')
+
+export const itemPaidInput = z.object({ id, isPaid: z.boolean() })
+export const reorderInput = z.object({ paycheckId: id, itemIds: z.array(id) })
+export const standaloneOffsetInput = z.object({ id: id.optional(), month, description, amountCents: cents })
+
+export const monthInput = z.object({ month })
+export const monthClosedInput = z.object({ month, isClosed: z.boolean() })
+
+export const noteTableInput = z.object({ id: id.optional(), title: name })
+export const noteRowInput = z.object({ id: id.optional(), noteTableId: id, description, amountCents: cents })
+
+export const idInput = z.object({ id })
+
 export type PersonInput = z.input<typeof personInput>
 export type BillSourceInput = z.input<typeof billSourceInput>
 export type BankInput = z.input<typeof bankInput>
@@ -54,3 +89,14 @@ export type CreateEntryInput = z.input<typeof createEntryInput>
 export type UpdateEntryInput = z.input<typeof updateEntryInput>
 export type DeleteEntryInput = z.input<typeof deleteEntryInput>
 export type InvoiceStatusInput = z.input<typeof invoiceStatusInput>
+export type BillAmountInput = z.input<typeof billAmountInput>
+export type PaycheckInput = z.input<typeof paycheckInput>
+export type PaycheckItemInput = z.input<typeof paycheckItemInput>
+export type ItemPaidInput = z.input<typeof itemPaidInput>
+export type ReorderInput = z.input<typeof reorderInput>
+export type StandaloneOffsetInput = z.input<typeof standaloneOffsetInput>
+export type MonthInputValue = z.input<typeof monthInput>
+export type MonthClosedInput = z.input<typeof monthClosedInput>
+export type NoteTableInput = z.input<typeof noteTableInput>
+export type NoteRowInput = z.input<typeof noteRowInput>
+export type IdInput = z.input<typeof idInput>
