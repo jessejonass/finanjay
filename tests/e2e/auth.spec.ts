@@ -39,6 +39,7 @@ test('switches to the real account on login and back on logout', async ({ page }
   await page.getByRole('button', { name: 'Sair' }).click()
   await page.getByRole('link', { name: 'Ver demonstração' }).click()
   await page.getByRole('link', { name: 'Cadastros' }).click()
+  await expect(page).toHaveURL(/\/settings$/)
   await expect(page.getByText('Diego')).toBeVisible()
   await expect(page.getByText('Pessoa real')).toHaveCount(0)
 })

@@ -3,17 +3,37 @@ import type { MonthView } from '@/data/month-view'
 import { formatCents } from '@/domain/money'
 import { monthName } from '@/domain/month'
 
-const DOTS = { bills: 'bg-bills', people: 'bg-people', reserve: 'bg-reserve', mine: 'bg-mine' } as const
+const DOTS = { people: 'bg-people', reserve: 'bg-reserve', mine: 'bg-mine' } as const
+const SLICE_INK = {
+  people: 'text-white',
+  reserve: 'text-[#14182b]',
+  mine: 'text-[light-dark(#fff,#14182b)]',
+} as const
 
-function Term({ tone, label, value }: { tone: keyof typeof DOTS; label: string; value: string }) {
+function Share({ tone, label, cents }: { tone: keyof typeof DOTS; label: string; cents: number }) {
   return (
-    <div>
-      <dt className="flex items-center gap-1.5 text-sm text-soft">
+    <li>
+      <span className="flex items-center gap-1.5 text-sm text-soft">
         <span aria-hidden className={`size-2.5 rounded-[3px] ${DOTS[tone]}`} />
         {label}
-      </dt>
-      <dd className="text-lg font-medium">{value}</dd>
-    </div>
+      </span>
+      <span className="text-lg font-medium">{formatCents(cents)}</span>
+    </li>
+  )
+}
+
+function Slice({ tone, name, cents }: { tone: keyof typeof DOTS; name: string; cents: number }) {
+  if (cents <= 0) return null
+  return (
+    <span
+      title={`${name}: ${formatCents(cents)}`}
+      className={`@container flex min-w-[3px] items-center ${DOTS[tone]}`}
+      style={{ flex: cents }}
+    >
+      <span className={`hidden w-full truncate px-2.5 text-sm font-medium @min-[4rem]:block ${SLICE_INK[tone]}`}>
+        {name}
+      </span>
+    </span>
   )
 }
 
@@ -24,18 +44,11 @@ function ShareBar({ view }: { view: MonthView }) {
 
   return (
     <div aria-hidden className="flex h-11 gap-0.5 overflow-hidden rounded-lg">
-      {invoices
-        .filter((invoice) => invoice.totalCents > 0)
-        .map((invoice, index) => (
-          <span
-            key={invoice.personId}
-            title={`${nameOf.get(invoice.personId)} ${formatCents(invoice.totalCents)}`}
-            className="min-w-[3px] bg-people"
-            style={{ flex: invoice.totalCents, opacity: Math.max(0.4, 1 - index * 0.1) }}
-          />
-        ))}
-      {myInvoice.reservedCents > 0 && <span className="bg-reserve" style={{ flex: myInvoice.reservedCents }} />}
-      {myInvoice.totalCents > 0 && <span className="bg-mine" style={{ flex: myInvoice.totalCents }} />}
+      {invoices.map((invoice) => (
+        <Slice key={invoice.personId} tone="people" name={nameOf.get(invoice.personId)!} cents={invoice.totalCents} />
+      ))}
+      <Slice tone="reserve" name="Já separado" cents={myInvoice.reservedCents} />
+      <Slice tone="mine" name="Minha fatura" cents={myInvoice.totalCents} />
     </div>
   )
 }
@@ -61,15 +74,25 @@ export function MonthSummaryCard({ view, action }: { view: MonthView; action?: R
         </div>
         {action}
       </div>
-      <ShareBar view={view} />
-      <dl className="mt-3.5 grid grid-cols-2 gap-x-8 gap-y-2 sm:flex sm:flex-wrap">
-        <Term tone="bills" label="Faturas e fixos" value={formatCents(myInvoice.billsCents)} />
-        <Term tone="people" label="Pessoas" value={formatCents(-myInvoice.peopleCents)} />
-        <Term tone="reserve" label="Já separado" value={formatCents(-myInvoice.reservedCents)} />
+      {/* What the whole bar adds up to, so it has no color of its own. */}
+      <dl className="mb-2 flex flex-wrap gap-x-6">
+        <div className="flex items-baseline gap-2">
+          <dt className="text-sm text-soft">Faturas e fixos</dt>
+          <dd className="text-lg font-medium">{formatCents(myInvoice.billsCents)}</dd>
+        </div>
         {myInvoice.coveredCents > 0 && (
-          <Term tone="mine" label="Cobri de outras pessoas" value={`+${formatCents(myInvoice.coveredCents)}`} />
+          <div className="flex items-baseline gap-2">
+            <dt className="text-sm text-soft">Cobri de outras pessoas</dt>
+            <dd className="text-lg font-medium">+{formatCents(myInvoice.coveredCents)}</dd>
+          </div>
         )}
       </dl>
+      <ShareBar view={view} />
+      <ul aria-label="Como a fatura se divide" className="mt-3.5 grid grid-cols-2 gap-x-8 gap-y-2 sm:flex sm:flex-wrap">
+        <Share tone="people" label="Pessoas" cents={myInvoice.peopleCents} />
+        <Share tone="reserve" label="Já separado" cents={myInvoice.reservedCents} />
+        <Share tone="mine" label="Minha fatura" cents={myInvoice.totalCents} />
+      </ul>
     </section>
   )
 }

@@ -18,10 +18,12 @@ test('shows every total of the month and where it comes from', async ({ page }) 
   await expect(page).toHaveURL(/\/months\/2026-12$/)
 
   const summary = page.getByRole('region', { name: 'Minha fatura de dezembro' })
-  await expect(summary).toContainText('1.050,00')
-  await expect(summary).toContainText('1.600,00')
-  await expect(summary).toContainText('400,00')
-  await expect(summary).toContainText('150,00')
+  await expect(summary).toContainText('Faturas e fixos1.600,00')
+  await expect(summary.getByRole('list', { name: 'Como a fatura se divide' }).getByRole('listitem')).toHaveText([
+    'Pessoas400,00',
+    'Já separado150,00',
+    'Minha fatura1.050,00',
+  ])
 
   const people = page.getByRole('region', { name: 'Pessoas' })
   await expect(people.getByText('Geladeira')).toBeHidden()
@@ -47,7 +49,9 @@ test('cascades the paycheck and says in words what is missing', async ({ page })
 test('shows the four warnings', async ({ page }) => {
   const { nuId } = await createScenario(db)
   await page.goto('/months/2026-12')
-  await expect(page.getByText('A fatura de NuBank é 100,00, mas 150,00 são de outras pessoas.')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Para conferir' })).toContainText(
+    'A fatura de NuBank está em 100,00, mas os lançamentos das pessoas nesse cartão somam 150,00 (Bia 150,00).',
+  )
 
   must(await db.from('monthly_bills').update({ amount_cents: null }).eq('source_id', nuId))
   must(await db.from('paycheck_items').delete().eq('kind', 'my_invoice'))

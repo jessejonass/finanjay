@@ -35,7 +35,7 @@ test('adding a person and their purchase lowers my invoice', async ({ page }) =>
 
   await expect(dialog).toBeHidden()
   await expect(people(page)).toContainText('1.400,00')
-  await expect(summary(page).getByText('50,00', { exact: true })).toBeVisible()
+  await expect(summary(page)).toContainText('Minha fatura50,00')
   await people(page).getByRole('button', { name: 'João' }).click()
   await expect(people(page).getByText('Celular')).toHaveCount(1)
 })
