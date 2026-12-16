@@ -1,4 +1,6 @@
 import 'server-only'
+import { demoNoteTables } from '@/demo/demo-account'
+import { isDemoMode } from '@/demo/demo-mode'
 import { requireUser } from './current-user'
 import { unwrap } from './month-view'
 import { createSupabaseServer } from './supabase-server'
@@ -7,6 +9,7 @@ export type NoteRow = { id: string; description: string; amountCents: number }
 export type NoteTable = { id: string; title: string; rows: NoteRow[] }
 
 export async function getNoteTables(): Promise<NoteTable[]> {
+  if (isDemoMode) return demoNoteTables
   await requireUser()
   const db = await createSupabaseServer()
   const [tables, rows] = await Promise.all([

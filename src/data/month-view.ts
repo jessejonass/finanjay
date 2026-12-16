@@ -1,6 +1,6 @@
 import type { MonthKey } from '@/domain/month'
 import { summarizeMonth } from '@/domain/month-summary'
-import type { Entry, MonthSummary, Paycheck, SourceKind } from '@/domain/types'
+import type { Entry, InvoiceRecord, MonthSummary, Paycheck, SourceKind } from '@/domain/types'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database, PurchaseKind } from './database.types'
 
@@ -22,6 +22,21 @@ export type MonthView = Registry & {
   paychecks: MonthPaycheck[]
   standaloneOffsets: StandaloneOffset[]
   summary: MonthSummary
+}
+
+/** What every month and person page reads, across all months. */
+export type History = {
+  registry: Registry
+  months: MonthStatus[]
+  entries: MonthEntry[]
+  records: InvoiceRecord[]
+}
+
+/** What belongs to a single month. */
+export type MonthContent = {
+  bills: { sourceId: string; amountCents: number | null }[]
+  paychecks: MonthPaycheck[]
+  standaloneOffsets: StandaloneOffset[]
 }
 
 type Db = SupabaseClient<Database>
@@ -68,7 +83,7 @@ export async function loadMonths(db: Db): Promise<MonthStatus[]> {
   return rows.map((row) => ({ month: row.month, isClosed: row.is_closed }))
 }
 
-export async function loadEntries(db: Db, sources: BillSource[]): Promise<MonthEntry[]> {
+async function loadEntries(db: Db, sources: BillSource[]): Promise<MonthEntry[]> {
   const [entries, purchases] = await Promise.all([
     fetchAll((from, to) => db.from('purchase_entries').select().order('id').range(from, to)),
     fetchAll((from, to) => db.from('purchases').select().order('created_at').order('id').range(from, to)),
@@ -96,7 +111,7 @@ export async function loadEntries(db: Db, sources: BillSource[]): Promise<MonthE
   })
 }
 
-export async function loadInvoiceRecords(db: Db) {
+async function loadInvoiceRecords(db: Db): Promise<InvoiceRecord[]> {
   const rows = await fetchAll((from, to) => db.from('person_invoices').select().order('id').range(from, to))
   return rows.map((row) => ({
     personId: row.person_id,
@@ -106,61 +121,73 @@ export async function loadInvoiceRecords(db: Db) {
   }))
 }
 
-/** Takes the client as a parameter so scripts can reuse it outside Next. */
-export async function loadMonthView(db: Db, month: MonthKey): Promise<MonthView | null> {
+export async function loadHistory(db: Db): Promise<History> {
   const registryPromise = loadRegistry(db)
-  const [registry, months, allEntries, records, bills, paycheckRows, itemRows, offsets] = await Promise.all([
+  const [registry, months, entries, records] = await Promise.all([
     registryPromise,
     loadMonths(db),
     registryPromise.then(({ sources }) => loadEntries(db, sources)),
     loadInvoiceRecords(db),
+  ])
+  return { registry, months, entries, records }
+}
+
+async function loadMonthContent(db: Db, month: MonthKey): Promise<MonthContent> {
+  const [bills, paychecks, items, offsets] = await Promise.all([
     db.from('monthly_bills').select().eq('month', month).then(unwrap),
     db.from('paychecks').select().eq('month', month).order('position').then(unwrap),
     db.from('paycheck_items').select().eq('month', month).order('position').then(unwrap),
     db.from('standalone_offsets').select().eq('month', month).order('created_at').then(unwrap),
   ])
+  return {
+    bills: bills.map((row) => ({ sourceId: row.source_id, amountCents: row.amount_cents })),
+    paychecks: paychecks.map((row) => ({
+      id: row.id,
+      name: row.name,
+      amountCents: row.amount_cents,
+      repeatsMonthly: row.repeats_monthly,
+      items: items
+        .filter((item) => item.paycheck_id === row.id)
+        .map((item) => ({
+          id: item.id,
+          kind: item.kind,
+          description: item.description,
+          bankId: item.bank_id,
+          amountCents: item.amount_cents,
+          offsetCents: item.offset_cents,
+          isPaid: item.is_paid,
+        })),
+    })),
+    standaloneOffsets: offsets.map((row) => ({
+      id: row.id,
+      description: row.description,
+      amountCents: row.amount_cents,
+    })),
+  }
+}
 
+/** Returns null for a month that was not created. */
+export function buildMonthView(month: MonthKey, history: History, content: MonthContent | undefined): MonthView | null {
+  const { registry, months, entries, records } = history
   const current = months.find((item) => item.month === month)
-  if (!current) return null
+  if (!current || !content) return null
 
-  const { sources, people } = registry
-  const billBySource = new Map(bills.map((bill) => [bill.source_id, bill]))
-  const paychecks = paycheckRows.map((row): MonthPaycheck => ({
-    id: row.id,
-    name: row.name,
-    amountCents: row.amount_cents,
-    repeatsMonthly: row.repeats_monthly,
-    items: itemRows
-      .filter((item) => item.paycheck_id === row.id)
-      .map((item) => ({
-        id: item.id,
-        kind: item.kind,
-        description: item.description,
-        bankId: item.bank_id,
-        amountCents: item.amount_cents,
-        offsetCents: item.offset_cents,
-        isPaid: item.is_paid,
-      })),
-  }))
-  const standaloneOffsets = offsets.map((row) => ({
-    id: row.id,
-    description: row.description,
-    amountCents: row.amount_cents,
-  }))
+  const { bills, paychecks, standaloneOffsets } = content
+  const billBySource = new Map(bills.map((bill) => [bill.sourceId, bill]))
 
   const summary = summarizeMonth({
     month,
     months: months.map((item) => item.month).filter((item) => item <= month),
-    entries: allEntries,
+    entries,
     records,
-    bills: sources.flatMap(({ id, kind }) => {
+    bills: registry.sources.flatMap(({ id, kind }) => {
       const bill = billBySource.get(id)
-      return bill && kind !== 'no_bill' ? [{ sourceId: id, kind, amountCents: bill.amount_cents }] : []
+      return bill && kind !== 'no_bill' ? [{ sourceId: id, kind, amountCents: bill.amountCents }] : []
     }),
     paychecks,
     standaloneOffsetsCents: standaloneOffsets.map((offset) => offset.amountCents),
   })
-  const personOrder = new Map(people.map((person, index) => [person.id, index]))
+  const personOrder = new Map(registry.people.map((person, index) => [person.id, index]))
   summary.invoices.sort((a, b) => personOrder.get(a.personId)! - personOrder.get(b.personId)!)
 
   return {
@@ -168,9 +195,15 @@ export async function loadMonthView(db: Db, month: MonthKey): Promise<MonthView 
     month,
     isClosed: current.isClosed,
     months,
-    entries: allEntries.filter((entry) => entry.month === month),
+    entries: entries.filter((entry) => entry.month === month),
     paychecks,
     standaloneOffsets,
     summary,
   }
+}
+
+/** Takes the client as a parameter so scripts can reuse it outside Next. */
+export async function loadMonthView(db: Db, month: MonthKey): Promise<MonthView | null> {
+  const [history, content] = await Promise.all([loadHistory(db), loadMonthContent(db, month)])
+  return buildMonthView(month, history, content)
 }

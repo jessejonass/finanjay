@@ -1,10 +1,11 @@
 import Link from 'next/link'
 import { signOut } from '@/actions/auth'
 import { requireUser } from '@/data/current-user'
+import { isDemoMode } from '@/demo/demo-mode'
 import { ThemeButton } from '@/features/theme/ThemeButton'
 
 export default async function AppLayout({ children }: LayoutProps<'/'>) {
-  await requireUser()
+  if (!isDemoMode) await requireUser()
 
   return (
     <>
@@ -18,11 +19,18 @@ export default async function AppLayout({ children }: LayoutProps<'/'>) {
             <Link href="/settings">Cadastros</Link>
           </nav>
           <ThemeButton />
-          <form action={signOut}>
-            <button className="min-h-11">Sair</button>
-          </form>
+          {!isDemoMode && (
+            <form action={signOut}>
+              <button className="min-h-11">Sair</button>
+            </form>
+          )}
         </div>
       </header>
+      {isDemoMode && (
+        <p className="bg-notice px-4 py-2 text-center text-sm text-balance">
+          Demonstração com dados fictícios. Clique à vontade: nada é salvo.
+        </p>
+      )}
       {children}
     </>
   )
