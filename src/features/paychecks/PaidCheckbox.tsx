@@ -13,7 +13,7 @@ export function PaidCheckbox({ id, description, isPaid }: { id: string; descript
   })
 
   return (
-    <label className="inline-grid size-9 place-items-center">
+    <label className="relative inline-grid size-9 place-items-center">
       <input
         type="checkbox"
         aria-label={`${description} pago`}
@@ -22,7 +22,7 @@ export function PaidCheckbox({ id, description, isPaid }: { id: string; descript
         className="size-5 accent-bills"
       />
       {error && (
-        <span role="alert" className="text-[13px] text-mine-ink">
+        <span role="alert" className="absolute top-full right-0 z-10 w-max max-w-64 rounded-lg bg-danger-soft px-3 py-2 text-left text-sm">
           {error}
         </span>
       )}
