@@ -10,7 +10,7 @@ import { MonthWarnings } from '@/features/month/MonthWarnings'
 import { OffsetsSection } from '@/features/month/OffsetsSection'
 import { PeopleSection } from '@/features/month/PeopleSection'
 import { NewEntryButton } from '@/features/entries/EntryButtons'
-import { PaycheckButton } from '@/features/paychecks/PaycheckButton'
+import { NewPaycheckButton } from '@/features/paychecks/PaycheckButton'
 import { PaycheckSection } from '@/features/paychecks/PaycheckSection'
 
 type MonthPageProps = PageProps<'/months/[month]'>
@@ -60,7 +60,7 @@ export default async function MonthPage({ params }: MonthPageProps) {
               isReadOnly={view.isClosed}
             />
           ))}
-          {!view.isClosed && <PaycheckButton month={view.month} />}
+          {!view.isClosed && <NewPaycheckButton month={view.month} />}
         </div>
       </div>
       {!view.isClosed && (

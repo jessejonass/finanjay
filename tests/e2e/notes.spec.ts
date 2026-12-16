@@ -19,6 +19,8 @@ test('keeps tables with their own total, outside every calculation', async ({ pa
   }
   await expect(table).toContainText('1.500,00')
 
+  await table.getByRole('button', { name: 'Quinzenal', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Cancelar' }).click()
   await table.getByRole('button', { name: 'Editar Quinzenal' }).click()
   await dialog.getByLabel('Valor', { exact: true }).fill('600')
   await dialog.getByRole('button', { name: 'Salvar' }).click()

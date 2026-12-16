@@ -1,8 +1,8 @@
 'use client'
 
 import { editableStyles } from '@/components/button'
-import { PencilIcon } from '@/components/icons'
 import { ModalButton } from '@/components/Modal'
+import { PencilButton } from '@/components/PencilButton'
 import type { BillSource, MonthEntry, Person } from '@/data/month-view'
 import type { MonthKey } from '@/domain/month'
 import { EntryForm } from './EntryForm'
@@ -27,15 +27,10 @@ export function EditEntryButton({ entry, ...shared }: Shared & { entry: MonthEnt
   )
 }
 
-export function EditEntryIconButton({ entry, ...shared }: Shared & { entry: MonthEntry }) {
+export function EditEntryPencil({ entry, ...shared }: Shared & { entry: MonthEntry }) {
   return (
-    <ModalButton
-      label={<PencilIcon />}
-      ariaLabel={`Editar ${entry.description}`}
-      title={EDIT_TITLE}
-      className="-my-1.5 -mr-2 grid size-10 flex-none place-items-center rounded-lg text-soft hover:bg-sheet hover:text-ink"
-    >
+    <PencilButton label={`Editar ${entry.description}`} title={EDIT_TITLE}>
       {(close) => <EntryForm {...shared} entry={entry} onDone={close} />}
-    </ModalButton>
+    </PencilButton>
   )
 }

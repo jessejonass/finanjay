@@ -1,6 +1,6 @@
 import { ColorTag } from '@/components/ColorTag'
 import { Section } from '@/components/Section'
-import { AddRegistryButton, EditRegistryButton, type RegistryItem, type RegistryType } from './RegistryForm'
+import { AddRegistryButton, RegistryPencil, type RegistryItem, type RegistryType } from './RegistryForm'
 import { SOURCE_KIND_LABELS } from './source-kinds'
 
 type RegistrySectionProps = {
@@ -24,7 +24,7 @@ export function RegistrySection({ title, tone, type, addLabel, emptyText, items 
             {item.color ? <ColorTag name={item.name} color={item.color} /> : item.name}
             {item.kind && <span className="text-sm text-soft">{SOURCE_KIND_LABELS[item.kind]}</span>}
             <span className="ml-auto">
-              <EditRegistryButton
+              <RegistryPencil
                 type={type}
                 item={{ id: item.id, name: item.name, color: item.color, kind: item.kind }}
               />

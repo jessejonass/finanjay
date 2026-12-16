@@ -5,14 +5,15 @@ import { deletePaycheck, savePaycheck } from '@/actions/paychecks'
 import { buttonStyles } from '@/components/button'
 import { ConfirmButton, Field, Form, INVALID_MONEY, MoneyInput, TextInput } from '@/components/form'
 import { ModalButton } from '@/components/Modal'
+import { PencilButton } from '@/components/PencilButton'
 import { useAction } from '@/components/use-action'
 import type { MonthPaycheck } from '@/data/month-view'
 import { formatCents, parseMoneyToCents } from '@/domain/money'
 import type { MonthKey } from '@/domain/month'
 
-type PaycheckButtonProps = { month: MonthKey; paycheck?: MonthPaycheck }
+type PaycheckFormProps = { month: MonthKey; paycheck?: MonthPaycheck; onDone: () => void }
 
-function PaycheckForm({ month, paycheck, onDone }: PaycheckButtonProps & { onDone: () => void }) {
+function PaycheckForm({ month, paycheck, onDone }: PaycheckFormProps) {
   const [name, setName] = useState(paycheck?.name ?? '')
   const [amount, setAmount] = useState(paycheck ? formatCents(paycheck.amountCents) : '')
   const [repeatsMonthly, setRepeatsMonthly] = useState(paycheck?.repeatsMonthly ?? true)
@@ -62,15 +63,22 @@ function PaycheckForm({ month, paycheck, onDone }: PaycheckButtonProps & { onDon
   )
 }
 
-export function PaycheckButton({ month, paycheck }: PaycheckButtonProps) {
+export function NewPaycheckButton({ month }: { month: MonthKey }) {
   return (
     <ModalButton
-      label={paycheck ? 'Editar' : 'Novo recebimento'}
-      ariaLabel={paycheck && `Editar ${paycheck.name}`}
-      title={paycheck ? `Editar ${paycheck.name}` : 'Novo recebimento'}
-      className={paycheck ? 'min-h-8 underline' : `${buttonStyles.secondary} justify-self-start`}
+      label="Novo recebimento"
+      title="Novo recebimento"
+      className={`${buttonStyles.secondary} justify-self-start`}
     >
-      {(close) => <PaycheckForm month={month} paycheck={paycheck} onDone={close} />}
+      {(close) => <PaycheckForm month={month} onDone={close} />}
     </ModalButton>
+  )
+}
+
+export function PaycheckPencil({ month, paycheck }: { month: MonthKey; paycheck: MonthPaycheck }) {
+  return (
+    <PencilButton label={`Editar ${paycheck.name}`} title={`Editar ${paycheck.name}`}>
+      {(close) => <PaycheckForm month={month} paycheck={paycheck} onDone={close} />}
+    </PencilButton>
   )
 }

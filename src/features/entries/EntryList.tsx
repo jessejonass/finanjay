@@ -2,7 +2,7 @@ import { ColorTag } from '@/components/ColorTag'
 import type { BillSource, MonthEntry, Person } from '@/data/month-view'
 import { formatCents } from '@/domain/money'
 import type { MonthKey } from '@/domain/month'
-import { EditEntryButton, EditEntryIconButton } from './EntryButtons'
+import { EditEntryButton, EditEntryPencil } from './EntryButtons'
 
 function repetitionLabel(entry: MonthEntry): string | null {
   if (entry.purchaseKind === 'installment') return `${entry.installmentNumber}/${entry.installmentTotal}`
@@ -34,7 +34,7 @@ export function EntryList({ entries, month, people, sources, isReadOnly }: Entry
               <span className="text-soft">{repetitionLabel(entry)}</span>
             </span>
             {formatCents(entry.amountCents)}
-            {!isReadOnly && <EditEntryIconButton entry={entry} month={month} people={people} sources={sources} />}
+            {!isReadOnly && <EditEntryPencil entry={entry} month={month} people={people} sources={sources} />}
           </li>
         )
       })}

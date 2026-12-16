@@ -6,9 +6,9 @@ import { formatCents } from '@/domain/money'
 import type { MonthKey } from '@/domain/month'
 import { subtotalsBy } from '@/domain/subtotals'
 import type { PaycheckSummary } from '@/domain/types'
-import { ItemButton } from './ItemButton'
+import { ItemButton, ItemPencil } from './ItemButton'
 import { PaidCheckbox } from './PaidCheckbox'
-import { PaycheckButton } from './PaycheckButton'
+import { PaycheckPencil } from './PaycheckButton'
 
 type PaycheckSectionProps = {
   month: MonthKey
@@ -36,10 +36,9 @@ export function PaycheckSection({
       title={paycheck.name}
       tone="mine"
       note={
-        <span className="flex items-baseline gap-3">
-          {paidCount} de {rows.length} pagos
-          {!isReadOnly && <PaycheckButton month={month} paycheck={paycheck} />}
-        </span>
+        <>
+          {paidCount} de {rows.length} pagos {!isReadOnly && <PaycheckPencil month={month} paycheck={paycheck} />}
+        </>
       }
       total={formatCents(paycheck.amountCents)}
     >
@@ -53,6 +52,11 @@ export function PaycheckSection({
               <th scope="col">Valor</th>
               <th scope="col">Restante</th>
               <th scope="col">Pago</th>
+              {!isReadOnly && (
+                <th scope="col">
+                  <span className="sr-only">Editar</span>
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -94,6 +98,11 @@ export function PaycheckSection({
                       <PaidCheckbox id={row.id} description={row.description} isPaid={row.isPaid} />
                     )}
                   </td>
+                  {!isReadOnly && (
+                    <td className="w-10 pl-0!">
+                      <ItemPencil {...shared} item={row} />
+                    </td>
+                  )}
                 </tr>
               )
             })}

@@ -3,6 +3,7 @@
 import { buttonStyles, editableStyles } from '@/components/button'
 import { ConfirmButton, Field, Form, MoneyInput, Select, TextInput } from '@/components/form'
 import { ModalButton } from '@/components/Modal'
+import { PencilButton } from '@/components/PencilButton'
 import { useItemForm, type ItemFormOptions } from './use-item-form'
 
 function ItemForm(options: ItemFormOptions) {
@@ -94,16 +95,27 @@ function ItemForm(options: ItemFormOptions) {
   )
 }
 
-export function ItemButton(props: Omit<ItemFormOptions, 'onDone'>) {
+const EDIT_TITLE = 'Editar item'
+
+type ItemButtonProps = Omit<ItemFormOptions, 'onDone'>
+
+export function ItemButton(props: ItemButtonProps) {
   const { item } = props
   return (
     <ModalButton
       label={item?.description ?? 'Adicionar item'}
-      ariaLabel={item && `Editar ${item.description}`}
-      title={item ? 'Editar item' : `Adicionar item em ${props.paycheck.name}`}
+      title={item ? EDIT_TITLE : `Adicionar item em ${props.paycheck.name}`}
       className={item ? editableStyles : 'min-h-11 px-1 font-medium text-mine-ink'}
     >
       {(close) => <ItemForm {...props} onDone={close} />}
     </ModalButton>
+  )
+}
+
+export function ItemPencil(props: ItemButtonProps & { item: NonNullable<ItemButtonProps['item']> }) {
+  return (
+    <PencilButton label={`Editar ${props.item.description}`} title={EDIT_TITLE}>
+      {(close) => <ItemForm {...props} onDone={close} />}
+    </PencilButton>
   )
 }

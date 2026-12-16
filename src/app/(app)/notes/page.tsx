@@ -3,7 +3,7 @@ import { Section } from '@/components/Section'
 import { getNoteTables } from '@/data/notes-data'
 import { formatCents } from '@/domain/money'
 import { sumBy } from '@/domain/sum'
-import { NoteRowButton, NoteTableButton } from '@/features/notes/NoteButtons'
+import { NewNoteTableButton, NoteRowButton, NoteRowPencil, NoteTablePencil } from '@/features/notes/NoteButtons'
 
 export const metadata: Metadata = { title: 'Anotações' }
 
@@ -17,7 +17,7 @@ export default async function NotesPage() {
           <h1 className="text-3xl font-semibold">Anotações</h1>
           <p className="mt-1 text-soft">Não entram em nenhum cálculo dos meses.</p>
         </div>
-        <NoteTableButton />
+        <NewNoteTableButton />
       </div>
       {tables.length === 0 && <p className="text-soft">Crie uma tabela para somar valores à parte.</p>}
       <div className="grid items-start gap-9 md:grid-cols-2 lg:grid-cols-3">
@@ -26,14 +26,15 @@ export default async function NotesPage() {
             key={table.id}
             title={table.title}
             tone="people"
-            note={<NoteTableButton table={{ id: table.id, title: table.title }} />}
+            note={<NoteTablePencil table={{ id: table.id, title: table.title }} />}
             total={formatCents(sumBy(table.rows, (row) => row.amountCents))}
           >
             <ul>
               {table.rows.map((row) => (
                 <li key={row.id} className="flex min-h-12 items-center justify-between gap-3 border-b border-line px-1">
                   <NoteRowButton noteTableId={table.id} row={row} />
-                  <span className="font-medium">{formatCents(row.amountCents)}</span>
+                  <span className="ml-auto font-medium">{formatCents(row.amountCents)}</span>
+                  <NoteRowPencil noteTableId={table.id} row={row} />
                 </li>
               ))}
             </ul>

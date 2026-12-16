@@ -5,6 +5,7 @@ import { removeRegistryItem, saveBank, saveBillSource, savePerson } from '@/acti
 import type { ActionResult } from '@/actions/action-result'
 import { ConfirmButton, Field, Form, Select, TextInput } from '@/components/form'
 import { ModalButton } from '@/components/Modal'
+import { PencilButton } from '@/components/PencilButton'
 import { useAction } from '@/components/use-action'
 import type { SourceKind } from '@/domain/types'
 import { SOURCE_KIND_LABELS } from './source-kinds'
@@ -108,15 +109,10 @@ export function AddRegistryButton({ type, label }: { type: RegistryType; label: 
   )
 }
 
-export function EditRegistryButton({ type, item }: { type: RegistryType; item: RegistryItem }) {
+export function RegistryPencil({ type, item }: { type: RegistryType; item: RegistryItem }) {
   return (
-    <ModalButton
-      label="Editar"
-      ariaLabel={`Editar ${item.name}`}
-      title={`Editar ${item.name}`}
-      className="min-h-11 px-1 underline"
-    >
+    <PencilButton label={`Editar ${item.name}`} title={`Editar ${item.name}`}>
       {(close) => <RegistryForm type={type} item={item} onDone={close} />}
-    </ModalButton>
+    </PencilButton>
   )
 }

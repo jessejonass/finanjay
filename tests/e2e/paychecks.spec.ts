@@ -133,3 +133,26 @@ test('adds and deletes a standalone reserved amount', async ({ page }) => {
   await expect(reserved.getByText('Ajuda')).toHaveCount(0)
   await expect(summary(page)).toContainText('1.050,00')
 })
+
+test('opens every editor from its text or from the pencil', async ({ page }) => {
+  const dialog = page.getByRole('dialog')
+  const editors = [
+    { section: 'Mensal', names: ['Viagem', 'Editar Viagem'], title: 'Editar item' },
+    { section: 'Mensal', names: ['Minha fatura', 'Editar Minha fatura'], title: 'Editar item' },
+    { section: 'Mensal', names: ['Editar Mensal'], title: 'Editar Mensal' },
+    { section: 'Já separado', names: ['Adiantado', 'Editar Adiantado'], title: 'Editar valor avulso' },
+    { section: 'Faturas e fixos', names: ['Fatura de Visa: 1.000,00', 'Editar fatura de Visa'], title: 'Fatura de Visa' },
+  ]
+  for (const { section, names, title } of editors) {
+    for (const name of names) {
+      await region(page, section).getByRole('button', { name, exact: true }).click()
+      await expect(dialog.getByRole('heading', { name: title })).toBeVisible()
+      await dialog.getByRole('button', { name: 'Cancelar' }).click()
+    }
+  }
+
+  must(await db.from('months').update({ is_closed: true }).eq('month', '2026-12'))
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Reabrir mês' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Editar/ })).toHaveCount(0)
+})

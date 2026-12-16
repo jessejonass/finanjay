@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { setBillAmount } from '@/actions/bills'
 import { Field, Form, INVALID_MONEY, MoneyInput, Select } from '@/components/form'
 import { ModalButton } from '@/components/Modal'
+import { PencilButton } from '@/components/PencilButton'
 import { useAction } from '@/components/use-action'
 import { formatCents, parseMoneyToCents } from '@/domain/money'
 import type { MonthKey } from '@/domain/month'
@@ -32,15 +33,24 @@ function BillForm({ month, sourceId, amountCents, onDone }: BillEditorProps & { 
 
 export function BillEditor(props: BillEditorProps) {
   const { name, amountCents } = props
+  const label = amountCents === null ? 'Informar valor' : formatCents(amountCents)
   return (
     <ModalButton
-      label={amountCents === null ? 'Informar valor' : formatCents(amountCents)}
-      ariaLabel={`Editar fatura de ${name}`}
+      label={label}
+      ariaLabel={`Fatura de ${name}: ${label}`}
       title={`Fatura de ${name}`}
       className="min-h-11 font-medium underline decoration-line decoration-2 underline-offset-4 hover:decoration-soft"
     >
       {(close) => <BillForm {...props} onDone={close} />}
     </ModalButton>
+  )
+}
+
+export function BillPencil(props: BillEditorProps) {
+  return (
+    <PencilButton label={`Editar fatura de ${props.name}`} title={`Fatura de ${props.name}`}>
+      {(close) => <BillForm {...props} onDone={close} />}
+    </PencilButton>
   )
 }
 

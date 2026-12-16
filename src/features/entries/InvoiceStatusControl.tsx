@@ -4,6 +4,7 @@ import { useOptimistic, useState } from 'react'
 import { setInvoiceStatus } from '@/actions/person-invoices'
 import type { ActionResult } from '@/actions/action-result'
 import { editableStyles } from '@/components/button'
+import { PencilIcon } from '@/components/icons'
 import { Field, Form, INVALID_MONEY, MoneyInput } from '@/components/form'
 import { Modal } from '@/components/Modal'
 import { useAction } from '@/components/use-action'
@@ -74,6 +75,7 @@ export function InvoiceStatusControl({ invoice, personName }: InvoiceStatusContr
           className={`order-last w-full pb-2.5 pl-5 text-sm text-soft ${editableStyles}`}
         >
           Pagou {formatCents(invoice.paidCents ?? 0)}, faltam {formatCents(invoice.carriedOutCents)}
+          <PencilIcon className="ml-2 inline size-3.5" />
         </button>
       )}
       {invoice.status === 'open' && invoice.paidCents !== null && (
