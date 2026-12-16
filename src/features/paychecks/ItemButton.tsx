@@ -101,7 +101,7 @@ export function ItemButton(props: Omit<ItemFormOptions, 'onDone'>) {
       label={item?.description ?? 'Adicionar item'}
       ariaLabel={item && `Editar ${item.description}`}
       title={item ? 'Editar item' : `Adicionar item em ${props.paycheck.name}`}
-      className={item ? editableStyles : 'min-h-11 px-1 font-medium text-mine'}
+      className={item ? editableStyles : 'min-h-11 px-1 font-medium text-mine-ink'}
     >
       {(close) => <ItemForm {...props} onDone={close} />}
     </ModalButton>

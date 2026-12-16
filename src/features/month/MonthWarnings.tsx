@@ -27,7 +27,7 @@ export function MonthWarnings({ view }: { view: MonthView }) {
   const others = warnings.filter((warning) => warning.type !== 'bill_missing')
 
   return (
-    <ul className="mt-3.5 grid gap-1.5 rounded-[10px] bg-[#fff4d6] px-4 py-3">
+    <ul className="mt-3.5 grid gap-1.5 rounded-[10px] bg-notice px-4 py-3">
       {missing.length > 0 && (
         <li>Falta o valor da fatura: {listFormat.format(missing.map((warning) => sourceName(warning.sourceId)))}.</li>
       )}

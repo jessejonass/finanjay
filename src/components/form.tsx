@@ -62,7 +62,7 @@ export function Form({ onSubmit, onCancel, isPending, error, danger, children }:
     <form onSubmit={handleSubmit} className="grid gap-4">
       {children}
       {error && (
-        <p role="alert" className="rounded-lg bg-[#fbe6e3] px-4 py-3">
+        <p role="alert" className="rounded-lg bg-danger-soft px-4 py-3">
           {error}
         </p>
       )}

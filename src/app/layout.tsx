@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import { Rubik } from 'next/font/google'
+import { cookies } from 'next/headers'
+import { parseTheme, THEME_COOKIE } from '@/features/theme/theme'
 import './globals.css'
 
 const rubik = Rubik({ variable: '--font-rubik', subsets: ['latin'] })
@@ -10,9 +12,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export default function RootLayout({ children }: LayoutProps<'/'>) {
+export default async function RootLayout({ children }: LayoutProps<'/'>) {
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value)
+
   return (
-    <html lang="pt-BR" className={`${rubik.variable} h-full antialiased`}>
+    <html lang="pt-BR" data-theme={theme} className={`${rubik.variable} h-full antialiased`}>
       <body className="min-h-full">{children}</body>
     </html>
   )

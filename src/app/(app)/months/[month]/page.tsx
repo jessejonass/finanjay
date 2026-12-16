@@ -68,7 +68,7 @@ export default async function MonthPage({ params }: MonthPageProps) {
           month={view.month}
           people={view.people}
           sources={view.sources}
-          className="fixed right-4 bottom-4 min-h-12 rounded-xl bg-people px-5 font-medium text-white shadow-lg shadow-ink/30 lg:hidden"
+          className="fixed right-4 bottom-4 min-h-12 rounded-xl bg-people px-5 font-medium text-white shadow-lg shadow-black/30 lg:hidden"
         />
       )}
     </main>

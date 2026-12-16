@@ -102,7 +102,7 @@ function RegistryForm(props: RegistryFormProps) {
 
 export function AddRegistryButton({ type, label }: { type: RegistryType; label: string }) {
   return (
-    <ModalButton label={label} title={label} className="min-h-11 px-1 font-medium text-people">
+    <ModalButton label={label} title={label} className="min-h-11 px-1 font-medium text-people-ink">
       {(close) => <RegistryForm type={type} onDone={close} />}
     </ModalButton>
   )

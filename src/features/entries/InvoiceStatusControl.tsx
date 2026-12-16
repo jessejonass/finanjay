@@ -14,9 +14,9 @@ import { STATUS_LABELS } from './invoice-status'
 
 const TONES: Record<InvoiceStatus, string> = {
   open: 'border-line bg-sheet',
-  paid: 'border-[#dff1e6] bg-[#dff1e6] text-[#1d5a3f]',
-  unpaid: 'border-[#fbe0dc] bg-[#fbe0dc] text-[#8c2b1d]',
-  partial: 'border-[#fff0c7] bg-[#fff0c7]',
+  paid: 'border-success-soft bg-success-soft text-success-ink',
+  unpaid: 'border-danger-soft bg-danger-soft text-danger-ink',
+  partial: 'border-notice-strong bg-notice-strong',
 }
 
 type InvoiceStatusControlProps = { invoice: PersonInvoice; personName: string }
@@ -77,12 +77,12 @@ export function InvoiceStatusControl({ invoice, personName }: InvoiceStatusContr
         </button>
       )}
       {invoice.status === 'open' && invoice.paidCents !== null && (
-        <span className="order-last w-full pb-2.5 pl-5 text-sm text-mine">
+        <span className="order-last w-full pb-2.5 pl-5 text-sm text-mine-ink">
           Pagou {formatCents(invoice.paidCents)} antes de a fatura mudar. Escolha a situação de novo.
         </span>
       )}
       {control.error && !control.isAskingAmount && (
-        <span role="alert" className="text-sm text-mine">
+        <span role="alert" className="text-sm text-mine-ink">
           {control.error}
         </span>
       )}

@@ -1,21 +1,66 @@
 @import "tailwindcss";
 
-/* People, bills, reserve and mine keep the colors of the original spreadsheet. */
+/* No data-theme means the visitor never chose one, so the device decides. */
+@custom-variant dark {
+  &:where([data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
+
 @theme inline {
   --font-sans: var(--font-rubik);
-  --color-paper: #f2f4f9;
-  --color-sheet: #ffffff;
-  --color-ink: #1e2545;
-  --color-soft: #5c6484;
-  --color-line: #dde1ec;
-  --color-people: #353e6e;
-  --color-bills: #2f6b52;
-  --color-reserve: #cf8fae;
-  --color-reserve-ink: #93486a;
-  --color-mine: #b8402f;
+}
+
+/*
+ * People, bills, reserve and mine keep the colors of the original spreadsheet.
+ * The plain token fills shapes, the -ink one is for text.
+ */
+@theme {
+  --color-paper: light-dark(#f2f4f9, #1d2130);
+  --color-sheet: light-dark(#ffffff, #272c3e);
+  --color-well: light-dark(#e9ecf5, #30364b);
+  --color-ink: light-dark(#1e2545, #e6e9f4);
+  --color-soft: light-dark(#5c6484, #a3abc7);
+  --color-line: light-dark(#dde1ec, #3a4157);
+  --color-well-line: light-dark(#d5daea, #434b64);
+  --color-field: light-dark(#8b92ad, #7a83a3);
+  --color-focus: #7f8fe0;
+  --color-header: light-dark(#353e6e, #282e47);
+  --color-people: light-dark(#353e6e, #56639f);
+  --color-people-hover: light-dark(#1e2545, #6572b0);
+  --color-people-ink: light-dark(#353e6e, #aab6f0);
+  --color-bills: light-dark(#2f6b52, #5fae8b);
+  --color-reserve: light-dark(#cf8fae, #c283a2);
+  --color-reserve-ink: light-dark(#93486a, #e3a9c4);
+  --color-mine: light-dark(#b8402f, #d9604e);
+  --color-mine-ink: light-dark(#b8402f, #f39a8b);
+  --color-mine-soft: light-dark(#fbeeec, #3a2d36);
+  --color-notice: light-dark(#fff4d6, #453c22);
+  --color-notice-strong: light-dark(#fff0c7, #574a24);
+  --color-danger-soft: light-dark(#fbe6e3, #4d2c2c);
+  --color-danger-ink: light-dark(#8c2b1d, #ffc2b8);
+  --color-success-soft: light-dark(#dff1e6, #24443a);
+  --color-success-ink: light-dark(#1d5a3f, #a9dfc4);
 }
 
 @layer base {
+  :root {
+    color-scheme: light dark;
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
   body {
     @apply bg-paper text-ink tabular-nums;
     font-size: 15px;
@@ -28,7 +73,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid #7f8fe0;
+    outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
 }

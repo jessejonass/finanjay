@@ -24,7 +24,7 @@ export function Modal({ title, onClose, children }: ModalProps) {
         event.preventDefault()
         onClose()
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-sheet p-6 text-ink backdrop:bg-ink/50 max-sm:mb-4"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-sheet p-6 text-ink backdrop:bg-black/50 max-sm:mb-4"
     >
       <h2 id={titleId} className="mb-5 text-xl font-semibold">
         {title}

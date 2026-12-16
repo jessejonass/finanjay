@@ -12,7 +12,7 @@ import { addMonths, monthName, type MonthKey } from '@/domain/month'
 function ActionError({ message }: { message: string | null }) {
   return (
     message && (
-      <p role="alert" className="text-sm text-mine">
+      <p role="alert" className="text-sm text-mine-ink">
         {message}
       </p>
     )
@@ -76,7 +76,7 @@ export function NextMonthButton({ month }: { month: MonthKey }) {
       key={month}
       label={label}
       title={`${label}?`}
-      className="min-h-11 flex-none px-2 font-medium text-people"
+      className="min-h-11 flex-none px-2 font-medium text-people-ink"
     >
       {(close) => <CreateMonth month={month} onCancel={close} />}
     </ModalButton>

@@ -41,15 +41,15 @@ export function PeopleSection({ view }: { view: MonthView }) {
               </>
             }
           >
-            <div className="mb-2 rounded-[10px] bg-[#e9ecf5] px-3 pt-1">
+            <div className="mb-2 rounded-[10px] bg-well px-3 pt-1">
               {invoice.carriedInCents > 0 && (
-                <p className="flex min-h-10 items-center justify-between gap-2 border-b border-[#d5daea] text-sm font-medium">
+                <p className="flex min-h-10 items-center justify-between gap-2 border-b border-well-line text-sm font-medium">
                   <span>Ficou de {monthName(addMonths(month, -1))}</span>
                   <span>{formatCents(invoice.carriedInCents)}</span>
                 </p>
               )}
               <EntryList entries={entries} month={month} people={people} sources={sources} isReadOnly={isClosed} />
-              <div className="flex flex-wrap items-center justify-between gap-x-4 border-t border-[#d5daea]">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 border-t border-well-line">
                 <Subtotals
                   label={`Total por cartão de ${person.name}`}
                   subtotals={subtotalsBy(entries, (entry) => entry.sourceId, (entry) => entry.amountCents)}
@@ -68,7 +68,7 @@ export function PeopleSection({ view }: { view: MonthView }) {
           month={month}
           people={people}
           sources={sources}
-          className="min-h-11 px-1 font-medium text-people"
+          className="min-h-11 px-1 font-medium text-people-ink"
         />
       )}
     </Section>

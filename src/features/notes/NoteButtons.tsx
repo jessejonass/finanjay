@@ -59,7 +59,7 @@ export function NoteRowButton({ noteTableId, row }: { noteTableId: string; row?:
       label={row?.description ?? 'Adicionar linha'}
       ariaLabel={row && `Editar ${row.description}`}
       title={row ? 'Editar linha' : 'Adicionar linha'}
-      className={row ? editableStyles : 'min-h-11 px-1 font-medium text-people'}
+      className={row ? editableStyles : 'min-h-11 px-1 font-medium text-people-ink'}
     >
       {(close) => (
         <AmountForm

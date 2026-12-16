@@ -22,7 +22,7 @@ export function PaidCheckbox({ id, description, isPaid }: { id: string; descript
         className="size-5 accent-bills"
       />
       {error && (
-        <span role="alert" className="text-[13px] text-mine">
+        <span role="alert" className="text-[13px] text-mine-ink">
           {error}
         </span>
       )}

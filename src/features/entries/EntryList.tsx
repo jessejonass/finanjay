@@ -19,7 +19,7 @@ type EntryListProps = {
 
 export function EntryList({ entries, month, people, sources, isReadOnly }: EntryListProps) {
   return (
-    <ul className="divide-y divide-[#d5daea] text-sm">
+    <ul className="divide-y divide-well-line text-sm">
       {entries.map((entry) => {
         const source = sources.find((item) => item.id === entry.sourceId)!
         return (

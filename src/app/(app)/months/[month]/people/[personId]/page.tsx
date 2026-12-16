@@ -36,7 +36,7 @@ export default async function PersonPage({ params }: PageProps<'/months/[month]/
       </Link>
       <div className="mt-2 mb-8 flex flex-wrap items-baseline justify-between gap-x-6">
         <h1 className="text-3xl font-semibold">{person.name}</h1>
-        <p className="text-3xl font-semibold text-people">{formatCents(invoice?.totalCents ?? 0)}</p>
+        <p className="text-3xl font-semibold text-people-ink">{formatCents(invoice?.totalCents ?? 0)}</p>
       </div>
 
       <div className="grid gap-8">
@@ -49,7 +49,7 @@ export default async function PersonPage({ params }: PageProps<'/months/[month]/
           )}
           {entries.length === 0 && <p className="px-1 py-4 text-soft">Nenhum lançamento neste mês.</p>}
           {subtotalsBy(entries, (entry) => entry.sourceId, (entry) => entry.amountCents).map(({ key, totalCents }) => (
-            <div key={key} className="mt-4 rounded-[10px] bg-[#e9ecf5] px-3 py-2">
+            <div key={key} className="mt-4 rounded-[10px] bg-well px-3 py-2">
               <h3 className="flex justify-between py-1 font-medium">
                 <span>{sources.find((source) => source.id === key)!.name}</span>
                 <span>{formatCents(totalCents)}</span>
@@ -69,7 +69,7 @@ export default async function PersonPage({ params }: PageProps<'/months/[month]/
               people={people}
               sources={sources}
               personId={person.id}
-              className="min-h-11 px-1 font-medium text-people"
+              className="min-h-11 px-1 font-medium text-people-ink"
             />
           )}
         </Section>

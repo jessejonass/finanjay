@@ -11,7 +11,7 @@ export function LoginForm({ notice }: { notice: string | null }) {
   return (
     <form action={action} className="grid gap-4">
       {message && (
-        <p role="alert" className="rounded-lg bg-[#fbe6e3] px-4 py-3">
+        <p role="alert" className="rounded-lg bg-danger-soft px-4 py-3">
           {message}
         </p>
       )}

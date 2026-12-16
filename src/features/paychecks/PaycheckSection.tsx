@@ -61,7 +61,7 @@ export function PaycheckSection({
               return (
                 <tr
                   key={row.id}
-                  className={`border-t border-line *:px-1.5 *:py-2.5 *:text-right ${row.kind === 'my_invoice' ? 'bg-[#fbeeec]' : ''}`}
+                  className={`border-t border-line *:px-1.5 *:py-2.5 *:text-right ${row.kind === 'my_invoice' ? 'bg-mine-soft' : ''}`}
                 >
                   <td className="text-left!">
                     {isReadOnly ? row.description : <ItemButton {...shared} item={row} />}
@@ -80,11 +80,11 @@ export function PaycheckSection({
                   <td className="text-soft max-md:hidden">{formatCents(row.availableCents)}</td>
                   <td className="font-medium whitespace-nowrap">
                     {formatCents(row.amountCents)}
-                    <span className={`block text-[13px] font-normal md:hidden ${row.remainingCents < 0 ? 'text-mine' : 'text-soft'}`}>
+                    <span className={`block text-[13px] font-normal md:hidden ${row.remainingCents < 0 ? 'text-mine-ink' : 'text-soft'}`}>
                       {row.remainingCents < 0 ? 'falta' : 'resta'} {formatCents(Math.abs(row.remainingCents))}
                     </span>
                   </td>
-                  <td className={`max-md:hidden ${row.remainingCents < 0 ? 'text-mine' : ''}`}>
+                  <td className={`max-md:hidden ${row.remainingCents < 0 ? 'text-mine-ink' : ''}`}>
                     {formatCents(row.remainingCents)}
                   </td>
                   <td>
@@ -101,7 +101,7 @@ export function PaycheckSection({
         </table>
         <p className="flex justify-between border-t-2 border-ink px-1.5 py-3 font-semibold">
           <span>{isShort ? 'Falta' : 'Sobra'}</span>
-          <span className={isShort ? 'text-mine' : ''}>{formatCents(Math.abs(leftoverCents))}</span>
+          <span className={isShort ? 'text-mine-ink' : ''}>{formatCents(Math.abs(leftoverCents))}</span>
         </p>
       </div>
       {rows.length > 0 && (
