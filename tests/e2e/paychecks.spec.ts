@@ -103,6 +103,21 @@ test('fills a missing bill', async ({ page }) => {
   await expect(summary(page)).toContainText('1.150,00')
 })
 
+test('adds the bill of a card created after the next month', async ({ page }) => {
+  must(await db.rpc('create_next_month', { p_expected: '2027-01' }))
+  must(await db.rpc('create_bill_source', { p_name: 'Renner', p_kind: 'card', p_color: '#215a6c' }))
+  await page.reload()
+  const bills = region(page, 'Faturas e fixos')
+  await expect(bills.getByText('Renner')).toHaveCount(0)
+  await bills.getByRole('button', { name: 'Adicionar fatura' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Cartão ou valor fixo').selectOption('Renner')
+  await dialog.getByLabel('Valor da fatura').fill('80')
+  await dialog.getByRole('button', { name: 'Salvar' }).click()
+  await expect(bills).toContainText('1.680,00')
+  await expect(bills.getByRole('button', { name: 'Adicionar fatura' })).toHaveCount(0)
+})
+
 test('adds and deletes a standalone reserved amount', async ({ page }) => {
   const reserved = region(page, 'Já separado')
   const dialog = page.getByRole('dialog')

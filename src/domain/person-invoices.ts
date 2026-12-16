@@ -9,6 +9,13 @@ function carriedOut(status: InvoiceStatus, totalCents: number, paidCents: number
   return 0
 }
 
+/** Something added after the payment means the invoice is not settled anymore. */
+function currentStatus(record: InvoiceRecord | undefined, totalCents: number): InvoiceStatus {
+  if (!record) return 'open'
+  const hasGrown = record.status === 'paid' && record.paidCents !== null && totalCents > record.paidCents
+  return hasGrown ? 'open' : record.status
+}
+
 /** Walks the months in order, since each unpaid balance becomes part of the next invoice. */
 export function resolvePersonInvoices(
   months: MonthKey[],
@@ -27,10 +34,10 @@ export function resolvePersonInvoices(
       if (own.length === 0 && carriedInCents === 0) continue
 
       const record = records.find((item) => item.personId === personId && item.month === month)
-      const status = record?.status ?? 'open'
       const paidCents = record?.paidCents ?? null
       const entriesCents = sumBy(own, (entry) => entry.amountCents)
       const totalCents = entriesCents + carriedInCents
+      const status = currentStatus(record, totalCents)
       const carriedOutCents = carriedOut(status, totalCents, paidCents)
 
       invoices.push({ personId, month, status, paidCents, entriesCents, carriedInCents, totalCents, carriedOutCents })

@@ -49,7 +49,8 @@ async function removePerson(db: Supabase, id: string) {
     await db.from('purchases').select('id').eq('person_id', id).eq('kind', 'recurring').is('end_month', null),
   )
   const isSettled = canArchivePerson({
-    latestInvoice: view.invoices.find((invoice) => invoice.month === latestMonth) ?? null,
+    invoices: view.invoices,
+    latestMonth,
     hasFutureEntries: view.entries.some((entry) => entry.month > latestMonth),
     hasActiveRecurring: recurring.length > 0,
   })

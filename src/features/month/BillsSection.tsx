@@ -2,10 +2,13 @@ import { ColorTag } from '@/components/ColorTag'
 import { Section } from '@/components/Section'
 import type { MonthView } from '@/data/month-view'
 import { formatCents } from '@/domain/money'
-import { BillEditor } from './BillEditor'
+import { AddBillButton, BillEditor } from './BillEditor'
 
 export function BillsSection({ view }: { view: MonthView }) {
   const { bills, myInvoice } = view.summary
+  const sourcesWithoutBill = view.sources.filter(
+    ({ id, kind, isArchived }) => !isArchived && kind !== 'no_bill' && !bills.some((bill) => bill.sourceId === id),
+  )
 
   return (
     <Section title="Faturas e fixos" tone="bills" total={formatCents(myInvoice.billsCents)}>
@@ -31,6 +34,9 @@ export function BillsSection({ view }: { view: MonthView }) {
           )
         })}
       </ul>
+      {!view.isClosed && sourcesWithoutBill.length > 0 && (
+        <AddBillButton month={view.month} sources={sourcesWithoutBill} />
+      )}
     </Section>
   )
 }

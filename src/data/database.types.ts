@@ -95,6 +95,7 @@ export type Database = {
     Functions: {
       create_first_month: Fn<{ p_month: string }>
       create_next_month: Fn<{ p_expected: string }>
+      delete_last_month: Fn<{ p_month: string }>
       set_month_closed: Fn<{ p_month: string; p_closed: boolean }>
       create_purchase: Fn<
         {

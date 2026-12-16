@@ -33,7 +33,7 @@ export function PeopleSection({ view }: { view: MonthView }) {
                   <InvoiceStatusControl invoice={invoice} personName={person.name} />
                 )}
                 <span className="min-w-20 text-right font-medium">{formatCents(invoice.totalCents)}</span>
-                {invoice.status === 'partial' && (
+                {isClosed && invoice.status === 'partial' && (
                   <span className="w-full pb-2.5 pl-5 text-sm text-soft">
                     Pagou {formatCents(invoice.paidCents ?? 0)}, faltam {formatCents(invoice.carriedOutCents)}
                   </span>

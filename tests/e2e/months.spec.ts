@@ -25,7 +25,14 @@ test.describe('with December ready', () => {
   test('creates January from December', async ({ page }) => {
     must(await db.from('person_invoices').insert({ person_id: scenario.biaId, month: '2026-12', status: 'unpaid' }))
     await page.reload()
-    await page.getByRole('button', { name: 'Criar janeiro' }).dblclick()
+    await page.getByRole('button', { name: 'Criar janeiro' }).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByRole('button', { name: 'Cancelar' }).click()
+    await expect(dialog).toBeHidden()
+    expect(must(await db.from('months').select())).toHaveLength(1)
+
+    await page.getByRole('button', { name: 'Criar janeiro' }).click()
+    await dialog.getByRole('button', { name: 'Criar janeiro' }).dblclick()
     await expect(page).toHaveURL(/\/months\/2027-01$/)
 
     await expect(page.getByText('Falta o valor da fatura: Visa e NuBank.')).toBeVisible()
@@ -46,6 +53,17 @@ test.describe('with December ready', () => {
     await expect(page.getByRole('region', { name: 'Mensal' })).toContainText('2.000,00')
     await expect(page.getByRole('region', { name: 'Faturas e fixos' })).toContainText('500,00')
     await expect(people.getByRole('button', { name: 'Bia' })).toHaveCount(0)
+  })
+
+  test('deletes a month created by mistake', async ({ page }) => {
+    must(await db.rpc('create_next_month', { p_expected: '2027-01' }))
+    await page.reload()
+    await expect(page.getByRole('button', { name: 'Apagar mês' })).toHaveCount(0)
+    await page.goto('/months/2027-01')
+    await page.getByRole('button', { name: 'Apagar mês' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Apagar janeiro' }).click()
+    await expect(page).toHaveURL(/\/months\/2026-12$/)
+    expect(must(await db.from('months').select())).toHaveLength(1)
   })
 
   test('closes a month only after every person has a status, and reopens it', async ({ page }) => {

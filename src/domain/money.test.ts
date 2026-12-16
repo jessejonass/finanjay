@@ -25,6 +25,7 @@ describe('formatCents', () => {
     [-8994, '-89,94'],
     [5, '0,05'],
     [0, '0,00'],
+    [-0, '0,00'],
   ])('formats %d', (cents, text) => {
     expect(formatCents(cents)).toBe(text)
   })

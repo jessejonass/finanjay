@@ -15,6 +15,10 @@ export async function createNextMonth(input: MonthInputValue) {
   return runAction(monthInput, input, (db, { month }) => db.rpc('create_next_month', { p_expected: month }))
 }
 
+export async function deleteLastMonth(input: MonthInputValue) {
+  return runAction(monthInput, input, (db, { month }) => db.rpc('delete_last_month', { p_month: month }))
+}
+
 export async function setMonthClosed(input: MonthClosedInput) {
   return runAction(monthClosedInput, input, async (db, { month, isClosed }) => {
     if (isClosed) {

@@ -18,5 +18,6 @@ const formatter = new Intl.NumberFormat('pt-BR', {
 })
 
 export function formatCents(cents: number): string {
-  return formatter.format(cents / 100)
+  // Negating a zero total gives -0, which would show as "-0,00".
+  return formatter.format(cents === 0 ? 0 : cents / 100)
 }

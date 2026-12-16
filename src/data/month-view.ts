@@ -70,11 +70,14 @@ export async function loadMonths(db: Db): Promise<MonthStatus[]> {
 
 export async function loadEntries(db: Db, sources: BillSource[]): Promise<MonthEntry[]> {
   const [entries, purchases] = await Promise.all([
-    fetchAll((from, to) => db.from('purchase_entries').select().order('created_at').order('id').range(from, to)),
-    fetchAll((from, to) => db.from('purchases').select().order('id').range(from, to)),
+    fetchAll((from, to) => db.from('purchase_entries').select().order('id').range(from, to)),
+    fetchAll((from, to) => db.from('purchases').select().order('created_at').order('id').range(from, to)),
   ])
-  const purchaseById = new Map(purchases.map((purchase) => [purchase.id, purchase]))
+  const purchaseById = new Map(purchases.map((purchase, position) => [purchase.id, { ...purchase, position }]))
   const kindBySource = new Map(sources.map((source) => [source.id, source.kind]))
+
+  // Entries copied into a month share the same timestamp, so the purchase decides the order.
+  entries.sort((a, b) => purchaseById.get(a.purchase_id)!.position - purchaseById.get(b.purchase_id)!.position)
 
   return entries.map((row) => {
     const purchase = purchaseById.get(row.purchase_id)!

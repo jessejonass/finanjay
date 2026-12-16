@@ -3,6 +3,7 @@
 import { useOptimistic, useState } from 'react'
 import { setInvoiceStatus } from '@/actions/person-invoices'
 import type { ActionResult } from '@/actions/action-result'
+import { editableStyles } from '@/components/button'
 import { Field, Form, INVALID_MONEY, MoneyInput } from '@/components/form'
 import { Modal } from '@/components/Modal'
 import { useAction } from '@/components/use-action'
@@ -66,6 +67,20 @@ export function InvoiceStatusControl({ invoice, personName }: InvoiceStatusContr
           </option>
         ))}
       </select>
+      {invoice.status === 'partial' && (
+        <button
+          type="button"
+          onClick={() => control.choose('partial')}
+          className={`order-last w-full pb-2.5 pl-5 text-sm text-soft ${editableStyles}`}
+        >
+          Pagou {formatCents(invoice.paidCents ?? 0)}, faltam {formatCents(invoice.carriedOutCents)}
+        </button>
+      )}
+      {invoice.status === 'open' && invoice.paidCents !== null && (
+        <span className="order-last w-full pb-2.5 pl-5 text-sm text-mine">
+          Pagou {formatCents(invoice.paidCents)} antes de a fatura mudar. Escolha a situação de novo.
+        </span>
+      )}
       {control.error && !control.isAskingAmount && (
         <span role="alert" className="text-sm text-mine">
           {control.error}

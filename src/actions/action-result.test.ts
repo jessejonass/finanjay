@@ -11,6 +11,12 @@ test('explains known database errors in plain words', () => {
   ).toBe('Minha fatura já está em um recebimento deste mês.')
 })
 
+test('names the closed month that blocks an installment', () => {
+  expect(toActionError({ message: 'installment_month_closed', details: '2027-01' })).toBe(
+    'Uma das parcelas cai em Janeiro 2027, que está fechado. Reabra esse mês para lançar.',
+  )
+})
+
 test('never leaks an unknown database message', () => {
   expect(toActionError({ message: 'relation "x" does not exist' })).toBe('Não foi possível salvar. Tente de novo.')
 })

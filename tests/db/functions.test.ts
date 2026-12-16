@@ -269,3 +269,44 @@ test('archives an unused source that has a blank bill in a closed month', async 
   await call(`set_month_closed('2026-12', true)`)
   expect(await select(`select remove_bill_source($1) as result`, [unused])).toEqual([{ result: 'archived' }])
 })
+
+test('names the closed month when an installment would land on it', async () => {
+  await call(`create_next_month('2027-01')`)
+  await call(`set_month_closed('2027-01', true)`)
+  await expect(newPurchase({ kind: 'installment', number: 1, total: 3 })).rejects.toMatchObject({
+    message: 'installment_month_closed',
+    detail: '2027-01',
+  })
+  expect(await select('select id from purchases')).toEqual([])
+})
+
+test('deletes only the latest month, keeping installments and the purchases that repeat', async () => {
+  const installment = await newPurchase({ kind: 'installment', number: 1, total: 3 })
+  const recurring = await newPurchase({ kind: 'recurring' })
+  await call(`create_next_month('2027-01')`)
+  const january = await newPurchase({ month: '2027-01' })
+  await asA(async (tx) => {
+    await tx.query(`insert into paychecks (month, name, amount_cents, position) values ('2027-01', 'Extra', 1, 5)`)
+    await tx.query(`insert into person_invoices (person_id, month, status) values ($1, '2027-01', 'unpaid')`, [personId])
+    await tx.query(`insert into standalone_offsets (month, description, amount_cents) values ('2027-01', 'x', 1)`)
+  })
+
+  await expect(call(`delete_last_month('2026-12')`)).rejects.toThrow('not_last_month')
+  await call(`delete_last_month('2027-01')`)
+
+  expect(await select('select month from months')).toEqual([{ month: '2026-12' }])
+  for (const table of ['monthly_bills', 'paychecks', 'person_invoices', 'standalone_offsets']) {
+    expect(await select(`select 1 from ${table} where month = '2027-01'`), table).toEqual([])
+  }
+  expect((await entriesOf(installment)).map((e) => e.month)).toEqual(['2026-12', '2027-01', '2027-02'])
+  expect((await entriesOf(recurring)).map((e) => e.month)).toEqual(['2026-12'])
+  expect(await select('select id from purchases where id = $1', [january])).toEqual([])
+
+  await call(`create_next_month('2027-01')`)
+  expect((await entriesOf(recurring)).map((e) => e.month)).toEqual(['2026-12', '2027-01'])
+})
+
+test('refuses to delete a closed month', async () => {
+  await call(`set_month_closed('2026-12', true)`)
+  await expect(call(`delete_last_month('2026-12')`)).rejects.toThrow('month_closed')
+})

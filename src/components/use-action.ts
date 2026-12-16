@@ -1,6 +1,6 @@
 'use client'
 
-import { unstable_rethrow } from 'next/navigation'
+import { unstable_rethrow, useRouter } from 'next/navigation'
 import { useRef, useState, useTransition } from 'react'
 import type { ActionResult } from '@/actions/action-result'
 
@@ -12,6 +12,7 @@ export function useAction<Input, Data>(
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
   const isRunning = useRef(false)
+  const router = useRouter()
 
   function run(input: Input) {
     if (isRunning.current) return
@@ -26,7 +27,9 @@ export function useAction<Input, Data>(
       } catch (failure) {
         // Redirects to the login page travel as errors.
         unstable_rethrow(failure)
-        setError('Sem conexão. Nada foi salvo, tente de novo.')
+        // The write may have happened before the connection dropped.
+        setError('Sem resposta do servidor. Confira se foi salvo antes de tentar de novo.')
+        router.refresh()
       } finally {
         isRunning.current = false
       }

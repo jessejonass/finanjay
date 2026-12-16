@@ -86,7 +86,7 @@ test('rejects invalid months', async () => {
   await expect(asA((tx) => tx.query(`insert into months (month) values ('2026-13')`))).rejects.toThrow(/check/)
 })
 
-test('requires the paid amount only for partial invoices', async () => {
+test('keeps a paid amount only on paid and partial invoices', async () => {
   const save = (status: string, paid: number | null) =>
     asA((tx) =>
       tx.query(
@@ -96,8 +96,9 @@ test('requires the paid amount only for partial invoices', async () => {
     )
   await expect(save('partial', null)).rejects.toThrow(/check/)
   await expect(save('partial', 0)).rejects.toThrow(/check/)
-  await expect(save('paid', 500)).rejects.toThrow(/check/)
-  await expect(save('partial', 500)).resolves.toBeDefined()
+  await expect(save('unpaid', 500)).rejects.toThrow(/check/)
+  await expect(save('open', 500)).rejects.toThrow(/check/)
+  await expect(save('paid', 500)).resolves.toBeDefined()
 })
 
 test('rejects an offset larger than its item', async () => {

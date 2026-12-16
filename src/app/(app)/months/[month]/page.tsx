@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { getMonthView } from '@/data/month-data'
 import { addMonths, formatMonth, isMonthKey } from '@/domain/month'
 import { BillsSection } from '@/features/month/BillsSection'
-import { CloseMonthButton, NextMonthButton } from '@/features/month/MonthActions'
+import { CloseMonthButton, DeleteMonthButton, NextMonthButton } from '@/features/month/MonthActions'
 import { MonthSummaryCard } from '@/features/month/MonthSummaryCard'
 import { MonthTabs } from '@/features/month/MonthTabs'
 import { MonthWarnings } from '@/features/month/MonthWarnings'
@@ -25,6 +25,7 @@ export default async function MonthPage({ params }: MonthPageProps) {
   const view = isMonthKey(month) ? await getMonthView(month) : null
   if (!view) notFound()
 
+  const isLatest = view.months.at(-1)!.month === view.month
   const canAddInvoice = view.summary.warnings.some((warning) => warning.type === 'my_invoice_unassigned')
 
   return (
@@ -34,7 +35,12 @@ export default async function MonthPage({ params }: MonthPageProps) {
         current={view.month}
         action={<NextMonthButton month={addMonths(view.months.at(-1)!.month, 1)} />}
       />
-      <MonthSummaryCard view={view} action={<CloseMonthButton month={view.month} isClosed={view.isClosed} />} />
+      <MonthSummaryCard view={view} action={
+          <div className="grid justify-items-end gap-1">
+            <CloseMonthButton month={view.month} isClosed={view.isClosed} />
+            {isLatest && !view.isClosed && <DeleteMonthButton month={view.month} previous={view.months.at(-2)?.month} />}
+          </div>
+        } />
       <MonthWarnings view={view} />
       <div className="mt-8 grid items-start gap-7 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="grid gap-7">

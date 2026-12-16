@@ -52,6 +52,25 @@ test('accumulates debt across months and the year boundary', () => {
   expect(invoices.find((i) => i.month === '2027-02')?.carriedInCents).toBe(2000_00)
 })
 
+test('reopens a paid invoice when its total grows past what was paid', () => {
+  const [grown] = resolve([record('2026-12', 'paid', 250_00)], 350_00)
+  expect(grown).toMatchObject({ status: 'open', paidCents: 250_00, carriedOutCents: 0 })
+
+  const [same] = resolve([record('2026-12', 'paid', 350_00)], 350_00)
+  expect(same.status).toBe('paid')
+  const [smaller] = resolve([record('2026-12', 'paid', 350_00)], 100_00)
+  expect(smaller.status).toBe('paid')
+})
+
+test('reopens a paid invoice when debt arrives from a corrected month', () => {
+  const invoices = resolvePersonInvoices(
+    MONTHS,
+    [entry({ amountCents: 1000_00 }), entry({ month: '2027-01', amountCents: 200_00 })],
+    [record('2026-12', 'unpaid'), record('2027-01', 'paid', 200_00)],
+  )
+  expect(invoices.find((i) => i.month === '2027-01')).toMatchObject({ status: 'open', totalCents: 1200_00 })
+})
+
 test('never carries a negative debt when the total drops below what was paid', () => {
   const [december] = resolve([record('2026-12', 'partial', 600_00)], 500_00)
   expect(december.carriedOutCents).toBe(0)

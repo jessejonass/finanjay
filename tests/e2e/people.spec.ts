@@ -89,11 +89,43 @@ test('tracks unpaid and partial invoices', async ({ page }) => {
   await dialog.getByLabel('Quanto foi pago').fill('150,00')
   await dialog.getByRole('button', { name: 'Salvar' }).click()
   await expect(summary(page)).toContainText('Cobri de outras pessoas+100,00')
-  await expect(people(page)).toContainText('Pagou 150,00, faltam 100,00')
+  await people(page).getByRole('button', { name: 'Pagou 150,00, faltam 100,00' }).click()
+  await dialog.getByLabel('Quanto foi pago').fill('200,00')
+  await dialog.getByRole('button', { name: 'Salvar' }).click()
+  await expect(people(page).getByRole('button', { name: 'Pagou 200,00, faltam 50,00' })).toBeVisible()
 
   await people(page).getByLabel('Situação de Ana').selectOption('Paga')
   await expect(summary(page)).not.toContainText('Cobri de outras pessoas')
   await expect(summary(page)).toContainText('1.050,00')
+})
+
+test('asks again about a paid invoice that grew', async ({ page }) => {
+  await people(page).getByLabel('Situação de Ana').selectOption('Paga')
+  await expect.poll(async () => must(await db.from('person_invoices').select()).map((row) => row.paid_cents)).toEqual([250_00])
+
+  await people(page).getByRole('button', { name: 'Novo lançamento' }).click()
+  const dialog = page.getByRole('dialog')
+  await fillEntry(dialog, { person: 'Ana', description: 'Esquecido', amount: '100' })
+  await dialog.getByRole('button', { name: 'Salvar' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(people(page).getByLabel('Situação de Ana')).toHaveValue('open')
+  await expect(people(page)).toContainText('Pagou 250,00 antes de a fatura mudar')
+})
+
+test('tells the truth when the answer of a save is lost', async ({ page }) => {
+  await people(page).getByRole('button', { name: 'Novo lançamento' }).click()
+  const dialog = page.getByRole('dialog')
+  await fillEntry(dialog, { person: 'Bia', description: 'Sinal fraco', amount: '10' })
+  await page.route('**/months/2026-12', async (route) => {
+    if (route.request().method() !== 'POST') return route.continue()
+    await route.fetch()
+    await route.abort()
+  })
+  await dialog.getByRole('button', { name: 'Salvar' }).click()
+  await expect(dialog.getByRole('alert')).toHaveText('Sem resposta do servidor. Confira se foi salvo antes de tentar de novo.')
+  await dialog.getByRole('button', { name: 'Cancelar' }).click()
+  await people(page).getByRole('button', { name: 'Bia' }).click()
+  await expect(people(page).getByText('Sinal fraco')).toHaveCount(1)
 })
 
 test('edits cards everywhere and keeps removed ones in old entries', async ({ page }) => {
