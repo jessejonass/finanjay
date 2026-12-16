@@ -1,5 +1,5 @@
 import type { Transaction } from '@electric-sql/pglite'
-import { beforeEach, expect, test } from 'vitest'
+import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest'
 import { createTestDb, insertId, USER_A, type TestDb } from './setup'
 
 let db: TestDb
@@ -11,8 +11,14 @@ const asA = <T>(run: (tx: Transaction) => Promise<T>) => db.asUser(USER_A, run)
 const select = <T>(sql: string, params: unknown[] = []) => asA(async (tx) => (await tx.query<T>(sql, params)).rows)
 const call = (sql: string, params: unknown[] = []) => asA((tx) => tx.query(`select ${sql}`, params))
 
-beforeEach(async () => {
+beforeAll(async () => {
   db = await createTestDb()
+})
+
+afterAll(() => db.close())
+
+beforeEach(async () => {
+  await db.reset()
   await call(`create_first_month('2026-12')`)
   await asA(async (tx) => {
     personId = await insertId(tx, `insert into people (name) values ('Ana')`)

@@ -19,3 +19,8 @@ export function formatMonth(month: MonthKey): string {
   const [year, number] = month.split('-')
   return `${MONTH_NAMES[Number(number) - 1]} ${year}`
 }
+
+/** "dezembro", for use inside a sentence. */
+export function monthName(month: MonthKey): string {
+  return MONTH_NAMES[Number(month.slice(5)) - 1].toLowerCase()
+}

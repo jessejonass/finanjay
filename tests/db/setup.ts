@@ -22,6 +22,9 @@ type Run<T> = (tx: Transaction) => Promise<T>
 export type TestDb = {
   asUser: <T>(userId: string, run: Run<T>) => Promise<T>
   asAnon: <T>(run: Run<T>) => Promise<T>
+  /** Empties every table, far cheaper than booting another Postgres. */
+  reset: () => Promise<void>
+  close: () => Promise<void>
 }
 
 export async function createTestDb(): Promise<TestDb> {
@@ -42,6 +45,13 @@ export async function createTestDb(): Promise<TestDb> {
   return {
     asUser: (userId, run) => runAs('authenticated', userId, run),
     asAnon: (run) => runAs('anon', '', run),
+    reset: async () => {
+      const { rows } = await db.query<{ tables: string }>(
+        `select string_agg(format('public.%I', tablename), ', ') as tables from pg_tables where schemaname = 'public'`,
+      )
+      await db.exec(`truncate ${rows[0].tables}`)
+    },
+    close: () => db.close(),
   }
 }
 
