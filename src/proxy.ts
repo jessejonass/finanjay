@@ -1,15 +1,11 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
-import { isDemoMode } from '@/demo/demo-mode'
+import { isSupabaseConfigured } from '@/data/supabase-config'
 
+/** Only renews the session. Each page decides what a visitor sees. */
 export async function proxy(request: NextRequest) {
-  if (isDemoMode) {
-    return request.nextUrl.pathname === '/login'
-      ? NextResponse.redirect(new URL('/', request.url))
-      : NextResponse.next()
-  }
-
   let response = NextResponse.next({ request })
+  if (!isSupabaseConfigured) return response
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -26,12 +22,7 @@ export async function proxy(request: NextRequest) {
     },
   )
 
-  const { data } = await supabase.auth.getClaims()
-
-  // Actions are POST requests and redirect by themselves, with the expired session notice.
-  if (!data && request.method === 'GET' && request.nextUrl.pathname !== '/login') {
-    return NextResponse.redirect(new URL('/login', request.url))
-  }
+  await supabase.auth.getClaims()
   return response
 }
 

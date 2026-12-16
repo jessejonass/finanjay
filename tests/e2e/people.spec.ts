@@ -191,7 +191,7 @@ test('sends me to the login when the session expired while saving', async ({ pag
   await people(page).getByRole('button', { name: 'Novo lançamento' }).click()
   const dialog = page.getByRole('dialog')
   await fillEntry(dialog, { description: 'Perdido', amount: '10' })
-  await context.clearCookies()
+  await context.clearCookies({ name: /^sb-/ })
   await dialog.getByRole('button', { name: 'Salvar' }).click()
   await expect(page.getByText('Sua sessão expirou. Entre de novo.')).toBeVisible()
   expect(must(await db.from('purchase_entries').select().eq('description', 'Perdido'))).toEqual([])

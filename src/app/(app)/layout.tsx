@@ -1,11 +1,11 @@
 import Link from 'next/link'
 import { signOut } from '@/actions/auth'
-import { requireUser } from '@/data/current-user'
-import { isDemoMode } from '@/demo/demo-mode'
+import { isVisitor } from '@/data/current-user'
+import { isSupabaseConfigured } from '@/data/supabase-config'
 import { ThemeButton } from '@/features/theme/ThemeButton'
 
 export default async function AppLayout({ children }: LayoutProps<'/'>) {
-  if (!isDemoMode) await requireUser()
+  const isDemo = await isVisitor()
 
   return (
     <>
@@ -19,14 +19,15 @@ export default async function AppLayout({ children }: LayoutProps<'/'>) {
             <Link href="/settings">Cadastros</Link>
           </nav>
           <ThemeButton />
-          {!isDemoMode && (
+          {isDemo && isSupabaseConfigured && <Link href="/login">Entrar</Link>}
+          {!isDemo && (
             <form action={signOut}>
               <button className="min-h-11">Sair</button>
             </form>
           )}
         </div>
       </header>
-      {isDemoMode && (
+      {isDemo && (
         <p className="bg-notice px-4 py-2 text-center text-sm text-balance">
           Demonstração com dados fictícios. Clique à vontade: nada é salvo.{' '}
           <a href="https://github.com/jessejonass/finanjay" className="inline-block py-1 font-medium underline">

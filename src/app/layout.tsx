@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { Rubik } from 'next/font/google'
 import { cookies } from 'next/headers'
-import { isDemoMode } from '@/demo/demo-mode'
 import { parseTheme, THEME_COOKIE } from '@/features/theme/theme'
 import './globals.css'
 
@@ -14,7 +13,6 @@ export const metadata: Metadata = {
   title: { default: TITLE, template: `%s | ${TITLE}` },
   description: DESCRIPTION,
   openGraph: { title: TITLE, description: DESCRIPTION, siteName: TITLE, locale: 'pt_BR', type: 'website' },
-  robots: isDemoMode ? undefined : { index: false, follow: false },
 }
 
 export default async function RootLayout({ children }: LayoutProps<'/'>) {

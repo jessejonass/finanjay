@@ -10,7 +10,7 @@ export default defineConfig({
     command: 'npm run build && npm run start -- --port 3200',
     url: URL,
     timeout: 180_000,
-    // Blank values win over .env.local, so this run proves the demo never needs Supabase.
-    env: { DEMO_MODE: 'true', NEXT_PUBLIC_SUPABASE_URL: '', NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: '' },
+    // Blank values win over .env.local, so this run is a fresh clone without Supabase.
+    env: { NEXT_PUBLIC_SUPABASE_URL: '', NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: '' },
   },
 })

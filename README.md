@@ -14,7 +14,6 @@ Não precisa de conta nem de banco.
 
 ```bash
 npm install
-echo "DEMO_MODE=true" > .env.local
 npm run dev
 ```
 
@@ -45,7 +44,7 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Supabase (Postgre
 - **Regras sem framework:** os cálculos ficam em `src/domain`, em funções puras e valores em centavos inteiros. Os totais nunca são gravados, são sempre recalculados.
 - **O banco também protege:** cada linha só é visível para o dono (RLS), um trigger bloqueia mudanças em mês fechado, e alterações em várias tabelas são funções SQL, para não salvar pela metade.
 - **Servidor por padrão:** leitura em Server Components e escrita em Server Actions, todas pelo mesmo caminho de sessão, validação e erro.
-- **Demonstração com as regras reais:** só os dados são trocados. As telas e os cálculos são os mesmos do app com banco.
+- **Visitante e dono no mesmo site:** sem login, o app usa uma conta fictícia e recusa qualquer escrita antes de chegar ao banco. As telas e os cálculos são os mesmos.
 
 | Pasta | Conteúdo |
 |---|---|
@@ -59,14 +58,13 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Supabase (Postgre
 ## Usar com o seu banco
 
 1. Crie um projeto no [Supabase](https://supabase.com) e copie `.env.example` para `.env.local`.
-2. Preencha as variáveis e deixe `DEMO_MODE` vazio.
+2. Preencha as variáveis.
 3. Aplique as migrations, com a URL de conexão do banco: `npx supabase db push --remote="<SUPABASE_DB_URL>"`.
 4. Crie seu usuário em Authentication > Users e desligue o cadastro público em Sign In / Providers.
 
 | Variável | Uso |
 |---|---|
-| `DEMO_MODE` | `true` liga a demonstração e dispensa as outras |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | app |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | app (as únicas que vão para a hospedagem) |
 | `SUPABASE_DB_URL` | migrations, só na sua máquina |
 | `E2E_EMAIL`, `E2E_PASSWORD` | conta de teste, **apagada a cada execução dos testes** |
 
