@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { toActionError } from './action-result'
+import { toActionError, userError } from './action-result'
 
 test('explains known database errors in plain words', () => {
   expect(toActionError({ message: 'month_closed', code: 'P0001' })).toBe('Este mês está fechado. Reabra para editar.')
@@ -13,4 +13,8 @@ test('explains known database errors in plain words', () => {
 
 test('never leaks an unknown database message', () => {
   expect(toActionError({ message: 'relation "x" does not exist' })).toBe('Não foi possível salvar. Tente de novo.')
+})
+
+test('passes through messages written for the user', () => {
+  expect(toActionError(userError('Valor inválido.').error)).toBe('Valor inválido.')
 })

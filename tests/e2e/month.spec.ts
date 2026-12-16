@@ -25,7 +25,7 @@ test('shows every total of the month and where it comes from', async ({ page }) 
 
   const people = page.getByRole('region', { name: 'Pessoas' })
   await expect(people.getByText('Geladeira')).toBeHidden()
-  await people.getByText('Ana', { exact: true }).click()
+  await people.getByRole('button', { name: 'Ana' }).click()
   await expect(people.getByText('Geladeira')).toBeVisible()
   await expect(people.getByText('4/6')).toBeVisible()
   await expect(people.getByLabel('Total por cartão de Ana')).toContainText('Visa250,00')

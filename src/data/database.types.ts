@@ -118,6 +118,7 @@ export type Database = {
       }>
       delete_entry: Fn<{ p_entry_id: string; p_scope: EntryScope }>
       create_bill_source: Fn<{ p_name: string; p_kind: SourceKind; p_color: string }, string>
+      remove_bill_source: Fn<{ p_id: string }, 'deleted' | 'archived'>
       reorder_items: Fn<{ p_paycheck_id: string; p_item_ids: string[] }>
     }
   }

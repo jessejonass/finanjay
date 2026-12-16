@@ -246,3 +246,26 @@ test('reorders the items of a paycheck', async () => {
     { description: 'A' },
   ])
 })
+
+test('deletes a source that was never used and archives one that was', async () => {
+  const unused = await asA((tx) => newSource(tx, 'Elo', 'card'))
+  expect(await select(`select remove_bill_source($1) as result`, [unused])).toEqual([{ result: 'deleted' }])
+  expect(await select(`select 1 from bill_sources where id = $1`, [unused])).toEqual([])
+
+  await newPurchase()
+  expect(await select(`select remove_bill_source($1) as result`, [cardId])).toEqual([{ result: 'archived' }])
+  expect(await select(`select is_archived from bill_sources where id = $1`, [cardId])).toEqual([{ is_archived: true }])
+})
+
+test('archives a source with a bill amount even without purchases', async () => {
+  expect(await select(`select remove_bill_source($1) as result`, [fixedId])).toEqual([{ result: 'archived' }])
+  expect(await select(`select amount_cents from monthly_bills where source_id = $1`, [fixedId])).toEqual([
+    { amount_cents: 70000 },
+  ])
+})
+
+test('archives an unused source that has a blank bill in a closed month', async () => {
+  const unused = await asA((tx) => newSource(tx, 'Elo', 'card'))
+  await call(`set_month_closed('2026-12', true)`)
+  expect(await select(`select remove_bill_source($1) as result`, [unused])).toEqual([{ result: 'archived' }])
+})

@@ -8,6 +8,7 @@ import { MonthTabs } from '@/features/month/MonthTabs'
 import { MonthWarnings } from '@/features/month/MonthWarnings'
 import { OffsetsSection } from '@/features/month/OffsetsSection'
 import { PeopleSection } from '@/features/month/PeopleSection'
+import { NewEntryButton } from '@/features/entries/EntryButtons'
 import { PaycheckSection } from '@/features/paychecks/PaycheckSection'
 
 type MonthPageProps = PageProps<'/months/[month]'>
@@ -44,6 +45,14 @@ export default async function MonthPage({ params }: MonthPageProps) {
           ))}
         </div>
       </div>
+      {!view.isClosed && (
+        <NewEntryButton
+          month={view.month}
+          people={view.people}
+          sources={view.sources}
+          className="fixed right-4 bottom-4 min-h-12 rounded-xl bg-people px-5 font-medium text-white shadow-lg shadow-ink/30 lg:hidden"
+        />
+      )}
     </main>
   )
 }
